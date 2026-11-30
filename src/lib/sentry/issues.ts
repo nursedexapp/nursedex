@@ -23,7 +23,12 @@ import { TRANSLATION_GUARD_TAG } from "@/lib/sentry/translation-guard-report";
 // is a page that kept working, counted in Sentry rather than paged.
 // So is a refusal that one retry absorbed (#1321): the visitor got the photo.
 // Two refusals in a row are reported without this tag, and those do post.
-export const NEEDS_REVIEW_QUERY = `is:for_review level:[error,fatal] !action:cron !action:stripe-webhook !${TRANSLATION_GUARD_TAG.key}:${TRANSLATION_GUARD_TAG.value} !${ABSORBED_RETRY_TAG.key}:${ABSORBED_RETRY_TAG.value}`;
+// "Needs review" is spelled as unresolved and not ongoing, which today means
+// new, regressed or escalating. The negative form is deliberate: an unresolved
+// state Sentry adds later is relayed rather than silently left out. Sentry
+// answers 400 to an `is:` value it does not know, so every term here has to be
+// one its search accepts.
+export const NEEDS_REVIEW_QUERY = `is:unresolved !is:ongoing level:[error,fatal] !action:cron !action:stripe-webhook !${TRANSLATION_GUARD_TAG.key}:${TRANSLATION_GUARD_TAG.value} !${ABSORBED_RETRY_TAG.key}:${ABSORBED_RETRY_TAG.value}`;
 
 const API = "https://sentry.io/api/0";
 
@@ -101,7 +106,7 @@ function nextCursor(linkHeader: string | null): string | null {
 }
 
 /**
- * Issues currently needing review (new, regressed, or reoccurring),
+ * Issues currently needing review (new, regressed, or escalating),
  * excluding ones already alerted via the cron/Stripe-webhook paths.
  * Paginates until Sentry reports no further pages or MAX_PAGES is hit.
  * The whole run gets one retry on a 429 or 5xx (see fetchRetryingOnce).
