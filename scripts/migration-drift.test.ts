@@ -1,11 +1,12 @@
 // @vitest-environment node
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   parseMigrationList,
   detectDrift,
   classifyDrift,
   formatDriftReport,
   runDriftCheck,
+  type CliReply,
 } from "./migration-drift";
 
 // The Supabase CLI prints progress lines before the JSON payload.
@@ -21,6 +22,19 @@ function payload(migrations: unknown[]): string {
     message: "Migrations listed",
   })}\n`;
 }
+
+const replies = (...list: Array<string | CliReply>) => {
+  const queue = list.map((r) =>
+    typeof r === "string" ? { stdout: r, exitCode: 0 } : r,
+  );
+  return vi.fn(async () => (queue.length > 1 ? queue.shift()! : queue[0]));
+};
+
+const REFUSED: CliReply = {
+  stdout:
+    '{"_tag":"Error","error":{"code":"DbConnectError","message":"failed to connect to postgres"}}',
+  exitCode: 1,
+};
 
 describe("parseMigrationList", () => {
   it("extracts the JSON payload from among the CLI's log lines", () => {
@@ -266,7 +280,9 @@ describe("runDriftCheck", () => {
     const log: string[] = [];
 
     const code = await runDriftCheck({
-      raw: IN_SYNC,
+      readList: replies(IN_SYNC),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: (m) => log.push(m),
@@ -284,7 +300,9 @@ describe("runDriftCheck", () => {
     const announce = spyAnnounce();
 
     const code = await runDriftCheck({
-      raw: DRIFTED,
+      readList: replies(DRIFTED),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
@@ -311,7 +329,9 @@ describe("runDriftCheck", () => {
     const announce = spyAnnounce();
 
     await runDriftCheck({
-      raw: DRIFTED,
+      readList: replies(DRIFTED),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
@@ -330,7 +350,9 @@ describe("runDriftCheck", () => {
     const announce = spyAnnounce();
 
     await runDriftCheck({
-      raw: "failed to connect",
+      readList: replies("failed to connect"),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
@@ -344,7 +366,9 @@ describe("runDriftCheck", () => {
     const announce = spyAnnounce();
 
     const code = await runDriftCheck({
-      raw: "Connecting to remote database...\nfailed to connect",
+      readList: replies("Connecting to remote database...\nfailed to connect"),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
@@ -355,7 +379,7 @@ describe("runDriftCheck", () => {
 
     expect(code).toBe(1);
     expect(announce.calls).toHaveLength(1);
-    expect(announce.calls[0].title).toMatch(/could not run/i);
+    expect(announce.calls[0].title).toMatch(/could not read/i);
     expect(announce.calls[0].title).not.toMatch(/drift detected/i);
     expect(announce.calls[0].report).toMatch(/no JSON payload/i);
   });
@@ -368,7 +392,9 @@ describe("runDriftCheck", () => {
     const log: string[] = [];
 
     const code = await runDriftCheck({
-      raw: DRIFTED,
+      readList: replies(DRIFTED),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: async () => {
         throw new Error("slack unreachable");
       },
@@ -384,6 +410,67 @@ describe("runDriftCheck", () => {
   });
 });
 
+describe("runDriftCheck when Supabase refuses the first read", () => {
+  const IN_SYNC = payload([{ local: "001", remote: "001", time: "001" }]);
+
+  async function run(readList: () => Promise<CliReply>) {
+    const posts: Array<{ title: string; report: string }> = [];
+    const lines: string[] = [];
+    const sleep = vi.fn(async (_ms: number) => {});
+    const code = await runDriftCheck({
+      readList,
+      sleep,
+      runUrl: "https://github.com/o/r/actions/runs/1",
+      announceImpl: async (args) => {
+        posts.push(args);
+      },
+      token: "xoxb-test",
+      log: (m) => lines.push(m),
+      lookupBranches: () => null,
+    });
+    return { code, posts, log: lines.join("\n"), sleep };
+  }
+
+  it("asks once more, and passes quietly when the second read works", async () => {
+    const readList = replies(REFUSED, IN_SYNC);
+    const { code, posts, log, sleep } = await run(readList);
+    expect(code).toBe(0);
+    expect(posts).toEqual([]);
+    expect(readList).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledOnce();
+    expect(log).toMatch(/::warning.*DbConnectError/);
+  });
+
+  it("fails after a second refusal, naming Supabase's error in the log and the alert", async () => {
+    const readList = replies(REFUSED);
+    const { code, posts, log } = await run(readList);
+    expect(code).toBe(1);
+    expect(readList).toHaveBeenCalledTimes(2);
+    expect(posts).toHaveLength(1);
+    expect(posts[0].report).toContain(
+      "DbConnectError: failed to connect to postgres",
+    );
+    expect(log).toContain("DbConnectError: failed to connect to postgres");
+  });
+
+  it("does not ask again about real drift", async () => {
+    const readList = replies(
+      payload([{ local: "043", remote: null, time: "043" }]),
+    );
+    const { code } = await run(readList);
+    expect(code).toBe(1);
+    expect(readList).toHaveBeenCalledOnce();
+  });
+
+  it("does not believe a list from a command that failed", async () => {
+    const { code, posts } = await run(
+      replies({ stdout: IN_SYNC, exitCode: 3 }),
+    );
+    expect(code).toBe(1);
+    expect(posts[0].report).toContain("exited with code 3");
+  });
+});
+
 /**
  * The whole decision, end to end, for the case #908 is about: a migration
  * applied to production before its pull request merged.
@@ -394,7 +481,9 @@ describe("runDriftCheck and a migration applied ahead of its merge", () => {
     const lines: string[] = [];
 
     const code = await runDriftCheck({
-      raw: payload([{ local: "", remote: "068", time: "068" }]),
+      readList: replies(payload([{ local: "", remote: "068", time: "068" }])),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: async (args) => {
         posts.push(args);
       },
@@ -414,7 +503,9 @@ describe("runDriftCheck and a migration applied ahead of its merge", () => {
     const posts: unknown[] = [];
 
     const code = await runDriftCheck({
-      raw: payload([{ local: "", remote: "099", time: "099" }]),
+      readList: replies(payload([{ local: "", remote: "099", time: "099" }])),
+      sleep: async () => {},
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: async (args) => {
         posts.push(args);
       },

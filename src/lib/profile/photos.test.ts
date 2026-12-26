@@ -190,7 +190,7 @@ describe("firstNursePhotoUrl", () => {
  */
 describe("who may sign a nurse photo", () => {
   const SRC = join(__dirname, "..", "..");
-  const SIGNER = /\bgetSignedPhotoUrls?\b/;
+  const SIGNER = /\b(getSignedPhotoUrls?|signPublicPhoto)\b/;
   const ALLOWED: Record<string, string> = {
     "lib/profile/photos.ts": "defines the signer",
     "app/api/nurse-photo/[token]/route.ts":

@@ -136,6 +136,28 @@ describe("when the check API cannot be reached", () => {
     expect(log.mock.calls[0]?.join(" ")).toContain("abc");
   });
 
+  it("sees a failure behind the first 100 results", async () => {
+    const runs = [
+      ...Array.from({ length: 100 }, () => ({
+        status: "completed",
+        conclusion: "success",
+      })),
+      { status: "completed", conclusion: "failure" },
+    ];
+    const call = vi.fn(async (path: string) => {
+      const page = Number(
+        new URL(path, "https://x").searchParams.get("page") ?? 1,
+      );
+      return {
+        total_count: runs.length,
+        check_runs: runs.slice((page - 1) * 100, page * 100),
+      };
+    });
+    await expect(readChecks(call as never, "o/r", "abc")).resolves.toBe(
+      "failing",
+    );
+  });
+
   it("reads the state when it can", async () => {
     // The positive control: without it the fallback above could be satisfied
     // by a reader that answers unknown to everything.

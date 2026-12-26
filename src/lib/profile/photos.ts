@@ -52,7 +52,7 @@ export async function getSignedUploadUrl(
  * visit, and defeating the visitor's own browser cache too.
  *
  * The token is an encrypted form of the storage path, so `/api/nurse-photo`
- * can sign it with no lookup of its own. That matters: a page of fifteen
+ * can sign a photo that exists with no lookup. That matters: a page of fifteen
  * nurses produces fifteen concurrent optimizer requests, and an earlier
  * version that hit the database on each one lost six of the fifteen photos
  * under that fan-out. See photo-token.ts for why it is encrypted rather than
@@ -102,38 +102,17 @@ export type SignPhotoDeps = {
   random?: () => number;
 };
 
-/**
- * Get a signed URL to display a nurse photo.
- * Returns null if the photo cannot be signed.
- *
- * Uses the service-role client because the nurse-photos bucket is
- * private and anon callers can't sign their own URLs. The resulting
- * signed URL is short-lived. It is never put in a page a visitor reads:
- * those use `nursePhotoUrl`, and photos.test.ts lists who may call this.
- *
- * Storage is asked once more after a 429 or a 5xx (#1321). On 2026-11-19 and
- * again on 2026-11-20 it answered one call with 544, "The connection to the
- * database timed out", while every call around it succeeded
- * (NURSEDEX-SITE-1E). Each cost a visitor a photo and posted an alert nobody
- * could act on. An absorbed refusal is counted; a second one is the error.
- */
-export async function getSignedPhotoUrl(
+async function requestSignature(
+  supabase: ReturnType<typeof createServiceRoleClient>,
   path: string,
-  deps: SignPhotoDeps = {},
-): Promise<string | null> {
-  if (!path) return null;
-  const { sleep, random = Math.random } = deps;
-
-  const supabase = createServiceRoleClient();
-
-  const { data, error } = await retryingOnce(
+  { sleep, random = Math.random }: SignPhotoDeps,
+) {
+  return retryingOnce(
     () =>
       supabase.storage
         .from(BUCKET)
         .createSignedUrl(path, PHOTO_UPLOAD.SIGNED_URL_TTL_SECONDS),
     {
-      // An error with no status is one supabase-js could not read, so nothing
-      // says the next call would go differently.
       isRetryable: ({ error }) =>
         typeof error?.status === "number" && isRetryableStatus(error.status),
       delayMs: () =>
@@ -146,16 +125,57 @@ export async function getSignedPhotoUrl(
         ),
     },
   );
+}
 
-  // The null stays: every caller treats it as "no preview yet" and re-signs on
-  // the next render, so throwing would fail a whole profile over one image.
-  // What was missing is that the console was the only place this went (#1000).
+export async function getSignedPhotoUrl(
+  path: string,
+  deps: SignPhotoDeps = {},
+): Promise<string | null> {
+  if (!path) return null;
+  const { data, error } = await requestSignature(
+    createServiceRoleClient(),
+    path,
+    deps,
+  );
   if (error) {
     reportDbFailure(SIGNING, error);
     return null;
   }
-
   return data.signedUrl;
+}
+
+export type PublicPhoto =
+  | { kind: "signed"; url: string }
+  | { kind: "missing" }
+  | { kind: "refused"; by: "Storage" | "the profile lookup" };
+
+export async function signPublicPhoto(
+  path: string,
+  deps: SignPhotoDeps = {},
+): Promise<PublicPhoto> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await requestSignature(supabase, path, deps);
+  if (!error) return { kind: "signed", url: data.signedUrl };
+
+  if (error.statusCode !== "404") {
+    reportDbFailure(SIGNING, error);
+    return { kind: "refused", by: "Storage" };
+  }
+
+  // eslint-disable-next-line local/require-visible-nurse-filter -- asks only whether any profile, public or not, still lists a file that storage has lost; a hidden or unverified nurse's lost photo must be reported too, and nothing read here reaches the response.
+  const { data: listedBy, error: lookupError } = await supabase
+    .from("nurse_profiles")
+    .select("user_id")
+    .contains("photos", [path])
+    .limit(1);
+  if (lookupError) {
+    reportDbFailure("whether a profile lists a missing photo", lookupError);
+    return { kind: "refused", by: "the profile lookup" };
+  }
+  if (listedBy.length > 0) {
+    reportDbFailure("the file for a photo a profile still lists", error);
+  }
+  return { kind: "missing" };
 }
 
 /**

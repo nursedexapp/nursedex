@@ -20,6 +20,7 @@ import {
   announcementTitle,
   type PrRecord,
 } from "./stale-prs";
+import { readAllCheckRuns } from "./check-runs";
 import { announce } from "./slack-alert";
 import { createGitHubGet } from "./github-get";
 
@@ -113,11 +114,9 @@ export async function readChecks(
   log: (message: string, detail: unknown) => void = console.error,
 ): Promise<PrRecord["checks"]> {
   try {
-    return checksFromRuns(
-      await call<CheckRunsResponse>(
-        `/repos/${repo}/commits/${sha}/check-runs?per_page=${PAGE_SIZE}`,
-      ),
-    );
+    return checksFromRuns({
+      check_runs: await readAllCheckRuns(call, repo, sha),
+    });
   } catch (err) {
     // Answered rather than thrown: one unreachable check API must not take the
     // whole report down, because the ages are still worth reporting and

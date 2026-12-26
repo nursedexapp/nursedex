@@ -28,10 +28,16 @@ function fakeApi(overrides: Record<string, unknown> = {}) {
     ],
     [`/repos/${REPO}/commits/${PUSHED}`]: { commit: { tree: { sha: TREE } } },
     [`/repos/${REPO}/commits/${HEAD}`]: { commit: { tree: { sha: TREE } } },
-    [`/repos/${REPO}/commits/${HEAD}/check-runs?filter=latest&per_page=100`]: {
+    [`/repos/${REPO}/commits/${HEAD}/check-runs?filter=latest&per_page=100&page=1`]: {
+      check_runs: Array.from({ length: 100 }, () => ({
+        name: "lint, typecheck, test",
+        status: "completed",
+        conclusion: "success",
+      })),
+    },
+    [`/repos/${REPO}/commits/${HEAD}/check-runs?filter=latest&per_page=100&page=2`]: {
       check_runs: [
         { name: "authenticated e2e", status: "completed", conclusion: "success" },
-        { name: "lint, typecheck, test", status: "completed", conclusion: "success" },
       ],
     },
     ...overrides,

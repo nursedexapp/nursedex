@@ -8,6 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { MIGRATION_LIST_ARGS } from "./migration-drift";
 
 const WORKFLOW = readFileSync(
   join(process.cwd(), ".github/workflows/migration-drift.yml"),
@@ -32,9 +33,19 @@ describe("migration-drift workflow", () => {
     expect(WORKFLOW).toMatch(/workflow_dispatch:/);
   });
 
-  it("pipes the CLI's JSON output through the drift checker", () => {
-    expect(WORKFLOW).toMatch(/migration list --linked --output-format json/);
-    expect(WORKFLOW).toMatch(/scripts\/check-migration-drift\.ts/);
+  it("runs the drift checker, which asks the CLI for the migration list", () => {
+    expect(EXECUTABLE).toMatch(/tsx scripts\/check-migration-drift\.ts/);
+    expect(MIGRATION_LIST_ARGS.join(" ")).toBe(
+      "migration list --linked --output-format json",
+    );
+  });
+
+  it("prints Supabase's error when a schema read fails into its file", () => {
+    for (const file of ["from-migrations", "production"]) {
+      expect(EXECUTABLE).toContain(
+        `> /tmp/${file}.json || { cat /tmp/${file}.json; exit 1; }`,
+      );
+    }
   });
 
   it("never applies migrations: detection only, no writes", () => {
@@ -45,10 +56,10 @@ describe("migration-drift workflow", () => {
     expect(EXECUTABLE).not.toMatch(/db\s+reset/);
   });
 
-  it("fails the step when any command in the pipeline fails", () => {
-    // Without pipefail, a failing `supabase migration list` would let the
-    // pipeline's exit status come from the checker reading empty stdin.
-    expect(WORKFLOW).toMatch(/set -euo pipefail/);
+  it("fails the step when linking to production or the check fails", () => {
+    expect(EXECUTABLE).toMatch(
+      /set -euo pipefail\n\s*supabase link [^\n]*\n\s*tsx scripts\/check-migration-drift\.ts/,
+    );
   });
 
   // #816: the check whose whole reason for existing is that nobody noticed had

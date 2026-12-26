@@ -19,6 +19,8 @@
  * point is to watch this specific host even if the app is one day repointed
  * elsewhere, because the stored blog image URLs will still name it.
  */
+import { throwIfCliError } from "./supabase-cli-output";
+
 export const LEGACY_SUPABASE_HOST = "fisuhtkzhyttdmqoivlp.supabase.co";
 
 /** The project this host must identify itself as. Derived, so the two cannot drift. */
@@ -52,6 +54,24 @@ export interface HostCheck {
   /** identity probes only: the project the host reported, if any. */
   projectRef?: string | null;
   error?: string;
+}
+
+export function parseLegacyHostRows(
+  raw: string,
+): { cover_image_url?: string | null }[] {
+  throwIfCliError(raw);
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error(
+      "Legacy host check received an empty payload on stdin. The query did not " +
+        "run, so nothing was verified. Failing rather than reporting a healthy host.",
+    );
+  }
+  const parsed: unknown = JSON.parse(trimmed);
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Expected a JSON array of rows, got ${typeof parsed}.`);
+  }
+  return parsed as { cover_image_url?: string | null }[];
 }
 
 export interface LegacyHostResult {

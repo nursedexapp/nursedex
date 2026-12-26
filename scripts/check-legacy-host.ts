@@ -14,6 +14,7 @@ import {
   evaluateLegacyHost,
   formatLegacyHostReport,
   legacyHealthUrl,
+  parseLegacyHostRows,
   type HostCheck,
 } from "./legacy-host";
 import { announce } from "./slack-alert";
@@ -22,22 +23,6 @@ async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks).toString("utf8");
-}
-
-/** Throws on an unreadable payload, so a query that never ran fails the job. */
-function parseRows(raw: string): { cover_image_url?: string | null }[] {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    throw new Error(
-      "Legacy host check received an empty payload on stdin. The query did not " +
-        "run, so nothing was verified. Failing rather than reporting a healthy host.",
-    );
-  }
-  const parsed: unknown = JSON.parse(trimmed);
-  if (!Array.isArray(parsed)) {
-    throw new Error(`Expected a JSON array of rows, got ${typeof parsed}.`);
-  }
-  return parsed as { cover_image_url?: string | null }[];
 }
 
 async function probe(
@@ -67,7 +52,7 @@ async function probe(
 }
 
 async function main(): Promise<void> {
-  const rows = parseRows(await readStdin());
+  const rows = parseLegacyHostRows(await readStdin());
 
   // Throws when there is nothing on the legacy host to look at, which must fail
   // the job rather than read as an all clear.

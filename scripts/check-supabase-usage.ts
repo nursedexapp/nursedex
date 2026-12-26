@@ -12,6 +12,7 @@
  */
 import { runUsageCheck } from "./supabase-usage";
 import { announce } from "./slack-alert";
+import { currentRunUrl } from "./supabase-cli-output";
 
 async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
@@ -28,6 +29,7 @@ async function main(): Promise<void> {
   // nobody actually looked at.
   const code = await runUsageCheck({
     raw,
+    runUrl: currentRunUrl(process.env),
     announceImpl: announce,
     token: process.env.SLACK_BOT_TOKEN,
     log: (message) => console.log(message),
