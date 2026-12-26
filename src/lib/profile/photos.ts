@@ -52,7 +52,7 @@ export async function getSignedUploadUrl(
  * visit, and defeating the visitor's own browser cache too.
  *
  * The token is an encrypted form of the storage path, so `/api/nurse-photo`
- * can sign it with no lookup of its own. That matters: a page of fifteen
+ * can sign a photo that exists with no lookup. That matters: a page of fifteen
  * nurses produces fifteen concurrent optimizer requests, and an earlier
  * version that hit the database on each one lost six of the fifteen photos
  * under that fan-out. See photo-token.ts for why it is encrypted rather than

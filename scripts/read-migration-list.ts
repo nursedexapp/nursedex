@@ -16,6 +16,7 @@ export function readMigrationList({
     const cli = spawn(command, args, { stdio: ["ignore", "pipe", "inherit"] });
     const timer = setTimeout(() => {
       cli.kill("SIGKILL");
+      cli.stdout.destroy();
       reject(
         new Error(
           `supabase migration list gave no answer in ${timeoutMs / 1000} seconds`,

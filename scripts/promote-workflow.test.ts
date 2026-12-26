@@ -34,8 +34,8 @@ const TRANSPORT = readFileSync(
 /**
  * The transport with comments stripped. Several of them quote the very strings
  * being checked for, and a check over the raw file cannot tell the line doing a
- * thing from the line explaining it: the filter=latest assertion below passed
- * against a version that had dropped it from the URL and kept it in the comment
+ * thing from the line explaining it: an assertion here once passed
+ * against a version that had dropped a filter from the URL and kept it in the comment
  * (L103, L135).
  */
 const TRANSPORT_CODE = TRANSPORT.split("\n")
