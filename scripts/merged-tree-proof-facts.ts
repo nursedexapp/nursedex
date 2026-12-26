@@ -4,6 +4,7 @@
 // own dependency is beyond every refusal that dependency could offer (L196),
 // and this one has to be driven through failures a live API will not produce on
 // demand.
+import { readCheckRunsNamed } from "./check-runs";
 import type { CheckFact, ProofFacts, PullFact } from "./merged-tree-proof";
 
 /** Fetches a REST path and returns its parsed JSON, or throws. */
@@ -62,14 +63,14 @@ export async function gatherProofFacts(
       `pull request #${pr.number} head ${headSha}`,
     );
 
-    // filter=latest asks for the latest run of each check name. Without it a
-    // superseded green from before a re-run answers for the run that replaced
-    // it, which is the one direction this must never get wrong (L179).
-    const runs = (await getJson(
-      `/repos/${repo}/commits/${headSha}/check-runs?filter=latest&per_page=100`,
-    )) as { check_runs: Array<{ name: string; status: string; conclusion: string | null }> };
+    const runs = await readCheckRunsNamed<CheckFact>(
+      async <T>(path: string) => (await getJson(path)) as T,
+      repo,
+      headSha,
+      [requiredCheck],
+    );
 
-    const checks: CheckFact[] = runs.check_runs.map((run) => ({
+    const checks: CheckFact[] = runs.map((run) => ({
       name: run.name,
       status: run.status,
       conclusion: run.conclusion,

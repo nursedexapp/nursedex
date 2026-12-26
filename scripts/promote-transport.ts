@@ -5,6 +5,7 @@
 // returns an empty list that reads as "no deployment", and a status nobody
 // checks turns a refusal into a success. Neither is visible from the decision
 // logic, which is why the push gate was right to ask for this.
+import { readCheckRunsNamed } from "./check-runs";
 import type { CheckRun, Deployment } from "./promote-production";
 
 /** Identifiers, not credentials: they appear in every Vercel URL. */
@@ -56,15 +57,6 @@ export function deploymentsUrl(sha: string): string {
   );
 }
 
-export function checksUrl(repo: string, sha: string): string {
-  // filter=latest, so a superseded run cannot answer for the one that replaced
-  // it, in either direction (L179).
-  return (
-    `https://api.github.com/repos/${repo}/commits/${sha}/check-runs` +
-    `?filter=latest&per_page=100`
-  );
-}
-
 export function promoteUrl(uid: string): string {
   return (
     `https://api.vercel.com/v10/projects/${VERCEL_PROJECT_ID}/promote/${uid}` +
@@ -91,14 +83,16 @@ export async function fetchChecks(
   repo: string,
   sha: string,
   token: string,
+  names: string[],
 ): Promise<CheckRun[]> {
-  const body = (await request(
-    fetcher,
-    checksUrl(repo, sha),
-    token,
-    `Reading checks on ${sha}`,
-  )) as { check_runs?: CheckRun[] };
-  return body?.check_runs ?? [];
+  const get = async <T>(path: string): Promise<T> =>
+    (await request(
+      fetcher,
+      `https://api.github.com${path}`,
+      token,
+      `Reading checks on ${sha}`,
+    )) as T;
+  return readCheckRunsNamed<CheckRun>(get, repo, sha, names);
 }
 
 export async function postPromotion(

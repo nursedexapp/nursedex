@@ -120,7 +120,12 @@ describe("the promotion runner", () => {
   // A superseded run reports under the same check name and would otherwise
   // answer for the one that replaced it, in either direction (L179).
   it("reads only the latest run of each check", () => {
-    expect(TRANSPORT_CODE).toMatch(/filter=latest/);
+    expect(TRANSPORT_CODE).toMatch(/readCheckRunsNamed/);
+    const reader = readFileSync(
+      join(process.cwd(), "scripts/check-runs.ts"),
+      "utf8",
+    );
+    expect(reader).toMatch(/filter=latest/);
   });
 
   // A promotion that silently did not happen leaves production serving the

@@ -237,6 +237,7 @@ describe("runUsageCheck", () => {
 
     const code = await runUsageCheck({
       raw: HEALTHY,
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: (m) => log.push(m),
@@ -255,6 +256,7 @@ describe("runUsageCheck", () => {
 
     const code = await runUsageCheck({
       raw: TIGHT,
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
@@ -275,13 +277,14 @@ describe("runUsageCheck", () => {
 
     const code = await runUsageCheck({
       raw: "Connecting to remote database...\nfailed to connect",
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: announce.impl,
       token: "xoxb-test",
       log: () => {},
     });
 
     expect(code).toBe(1);
-    expect(announce.calls[0].title).toMatch(/could not run/i);
+    expect(announce.calls[0].title).toMatch(/could not read/i);
     expect(announce.calls[0].title).not.toMatch(/approaching/i);
   });
 
@@ -292,6 +295,7 @@ describe("runUsageCheck", () => {
 
     const code = await runUsageCheck({
       raw: TIGHT,
+      runUrl: "https://github.com/o/r/actions/runs/1",
       announceImpl: async () => {
         throw new Error("slack unreachable");
       },

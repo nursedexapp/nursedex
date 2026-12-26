@@ -74,6 +74,7 @@ async function main(): Promise<void> {
         repo as string,
         sha as string,
         githubToken as string,
+        REQUIRED_CHECKS,
       ),
     getDeployments: () =>
       fetchDeployments(fetch as Fetcher, sha as string, vercelToken as string),

@@ -8,7 +8,6 @@
 // refusal into a success. The decision logic above it cannot see either.
 import { describe, it, expect, vi } from "vitest";
 import {
-  checksUrl,
   deploymentsUrl,
   fetchChecks,
   fetchDeployments,
@@ -50,11 +49,6 @@ describe("the URLs", () => {
     expect(url).toMatch(/teamId=team_/);
   });
 
-  it("ask GitHub only for the latest run of each check", () => {
-    expect(checksUrl("o/r", SHA)).toContain("filter=latest");
-    expect(checksUrl("o/r", SHA)).toContain(`/commits/${SHA}/check-runs`);
-  });
-
   it("promote through the documented project endpoint", () => {
     expect(promoteUrl("dpl_1")).toMatch(
       /\/v10\/projects\/prj_[^/]+\/promote\/dpl_1\?teamId=team_/,
@@ -72,16 +66,27 @@ describe("reading a response", () => {
 
   it("returns the checks the API gave", async () => {
     const fetcher = vi.fn(() => ok({ check_runs: [{ name: "x" }] })) as Fetcher;
-    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN)).resolves.toEqual([
+    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).resolves.toEqual([
       { name: "x" },
     ]);
+  });
+
+  it("asks GitHub for each required check by name, with the token", async () => {
+    const fetcher = vi.fn(() => ok({ check_runs: [] }));
+    await fetchChecks(fetcher as Fetcher, "o/r", SHA, TOKEN, ["x", "y"]);
+    const calls = fetcher.mock.calls as unknown as Array<
+      [string, { headers: Record<string, string> }]
+    >;
+    expect(calls.map(([url]) => new URL(url).searchParams.get("check_name"))).toEqual(["x", "y"]);
+    expect(calls[0][0]).toMatch(/^https:\/\/api\.github\.com\/repos\/o\/r\/commits\/abc123\//);
+    expect(calls[0][1].headers.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 
   // An absent list is a real answer (no deployment yet); it must not crash.
   it("reads a response with no list as an empty one, not a crash", async () => {
     const fetcher = vi.fn(() => ok({})) as Fetcher;
     await expect(fetchDeployments(fetcher, SHA, TOKEN)).resolves.toEqual([]);
-    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN)).resolves.toEqual([]);
+    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).resolves.toEqual([]);
   });
 
   // The whole reason this layer is tested. A failed request must NOT come back
@@ -90,7 +95,7 @@ describe("reading a response", () => {
   it("throws on a failed request rather than returning nothing", async () => {
     const fetcher = vi.fn(() => failing(403, "Forbidden", "no access")) as Fetcher;
     await expect(fetchDeployments(fetcher, SHA, TOKEN)).rejects.toThrow(/403/);
-    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN)).rejects.toThrow(/403/);
+    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).rejects.toThrow(/403/);
     await expect(postPromotion(fetcher, "dpl_1", TOKEN)).rejects.toThrow(/403/);
   });
 
@@ -105,7 +110,7 @@ describe("reading a response", () => {
 
   it("says which call failed, not merely that one did", async () => {
     const fetcher = vi.fn(() => failing(500, "Server Error")) as Fetcher;
-    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN)).rejects.toThrow(
+    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).rejects.toThrow(
       /Reading checks/,
     );
     await expect(postPromotion(fetcher, "dpl_9", TOKEN)).rejects.toThrow(

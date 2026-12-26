@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const signPhoto = vi.fn();
 vi.mock("@/lib/profile/photos", () => ({
-  getSignedPhotoUrl: (path: string) => signPhoto(path),
+  signPublicPhoto: (path: string) => signPhoto(path),
 }));
 
 import { GET } from "./route";
@@ -39,7 +39,10 @@ describe("GET /api/nurse-photo/[token]", () => {
   });
 
   it("redirects to the signed url for the photo the token names", async () => {
-    signPhoto.mockResolvedValue("https://storage.example/signed?token=abc");
+    signPhoto.mockResolvedValue({
+      kind: "signed",
+      url: "https://storage.example/signed?token=abc",
+    });
     const res = await request(encodePhotoToken(PATH));
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
@@ -51,7 +54,10 @@ describe("GET /api/nurse-photo/[token]", () => {
   // The whole point of #871. Without a cache header the optimizer and the
   // browser re-request on every view and the fix buys nothing.
   it("tells caches the photo may be reused", async () => {
-    signPhoto.mockResolvedValue("https://storage.example/signed");
+    signPhoto.mockResolvedValue({
+      kind: "signed",
+      url: "https://storage.example/signed",
+    });
     const res = await request(encodePhotoToken(PATH));
     expect(res.headers.get("cache-control")).toMatch(/max-age=\d+/);
   });
@@ -60,7 +66,10 @@ describe("GET /api/nurse-photo/[token]", () => {
   // concurrent requests here, and a version that queried the database on each
   // one lost six of fifteen photos under that fan-out on the preview.
   it("serves a photo without any lookup of its own", async () => {
-    signPhoto.mockResolvedValue("https://storage.example/signed");
+    signPhoto.mockResolvedValue({
+      kind: "signed",
+      url: "https://storage.example/signed",
+    });
     const res = await request(encodePhotoToken(PATH));
     expect(res.status).toBe(307);
     expect(signPhoto).toHaveBeenCalledTimes(1);
@@ -92,12 +101,18 @@ describe("GET /api/nurse-photo/[token]", () => {
     expect(String(logged[0][1])).toContain("bucket unreachable");
   });
 
-  // A signer that returns null rather than throwing is the same outcome for the
-  // visitor and must not be reported as a success with an empty destination.
-  it("reports a signer that returns nothing", async () => {
-    signPhoto.mockResolvedValue(null);
+  it("answers 502 when Storage refused, and never a redirect to nowhere", async () => {
+    signPhoto.mockResolvedValue({ kind: "refused" });
     const res = await request(encodePhotoToken(PATH));
     expect(res.status).toBe(502);
+    expect(res.headers.get("location")).toBeNull();
     expect(logged).toHaveLength(1);
+  });
+
+  it("answers 404 for a photo that is gone, and logs no error", async () => {
+    signPhoto.mockResolvedValue({ kind: "missing" });
+    const res = await request(encodePhotoToken(PATH));
+    expect(res.status).toBe(404);
+    expect(logged).toEqual([]);
   });
 });

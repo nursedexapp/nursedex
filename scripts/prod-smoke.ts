@@ -35,6 +35,8 @@
  *   { "boundary": "...", "rows": [ {...} ], "warning": "..." }
  */
 
+import { throwIfCliError } from "./supabase-cli-output";
+
 export type Role = "anon" | "authenticated";
 
 export interface GrantRow {
@@ -348,6 +350,7 @@ export interface SmokeResult {
  * CI returned the bare array, and it refused to guess.)
  */
 export function parseGrantRows(raw: string): GrantRow[] {
+  throwIfCliError(raw);
   const lines = raw.split("\n");
 
   let parsed: unknown;

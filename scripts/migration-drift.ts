@@ -16,6 +16,9 @@
  * A migration present locally but with an empty `remote` has not been applied.
  */
 
+import { retryingOnce } from "../src/lib/http/retry-once";
+import { couldNotReadAlert, throwIfCliError } from "./supabase-cli-output";
+
 export interface MigrationRow {
   local?: string;
   remote?: string;
@@ -115,15 +118,8 @@ export function classifyDrift(
   };
 }
 
-/**
- * Pull the JSON payload out of the CLI's output, which is preceded by
- * progress lines like "Connecting to remote database...".
- *
- * Throws rather than returning an empty list: a failed CLI invocation must
- * never be reported as "no drift", which would be a false all-clear on
- * exactly the condition this check exists to catch.
- */
 export function parseMigrationList(raw: string): MigrationRow[] {
+  throwIfCliError(raw);
   const line = raw
     .split("\n")
     .map((l) => l.trim())
@@ -253,9 +249,44 @@ type AnnounceFn = (args: {
   token: string | undefined;
 }) => Promise<void>;
 
+export const MIGRATION_LIST_ARGS = [
+  "migration",
+  "list",
+  "--linked",
+  "--output-format",
+  "json",
+];
+
+export interface CliReply {
+  stdout: string;
+  exitCode: number;
+}
+
+type ListReading = { rows: MigrationRow[] } | { unreadable: string };
+
+const LIST_RETRY_MS = 5_000;
+
+async function readMigrations(
+  readList: () => Promise<CliReply>,
+): Promise<ListReading> {
+  try {
+    const { stdout, exitCode } = await readList();
+    const rows = parseMigrationList(stdout);
+    if (exitCode !== 0) {
+      return {
+        unreadable: `supabase migration list exited with code ${exitCode}`,
+      };
+    }
+    return { rows };
+  } catch (err: unknown) {
+    return { unreadable: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 export interface DriftCheckOptions {
-  /** Raw stdout from `supabase migration list --linked --output-format json`. */
-  raw: string;
+  readList: () => Promise<CliReply>;
+  sleep?: (ms: number) => Promise<void>;
+  runUrl: string | undefined;
   announceImpl: AnnounceFn;
   token: string | undefined;
   log: (message: string) => void;
@@ -267,42 +298,38 @@ export interface DriftCheckOptions {
   lookupBranches: BranchLookup;
 }
 
-/**
- * The whole decision the CI entry point makes, in one testable place (#816).
- *
- * Returns the process exit code rather than calling process.exit, so every
- * outcome can be exercised: in sync, drifted, and the payload that could not
- * be read at all. The last of those gets its own wording, because "the check
- * could not run" and "production is missing a migration" send whoever reads
- * the alert to two different places (L11).
- *
- * A failing alert never changes the verdict. The job that found the drift has
- * to survive long enough to print it and exit non zero, so an alerter that
- * throws is logged and stepped over rather than allowed to take the run down.
- */
 export async function runDriftCheck({
-  raw,
+  readList,
+  sleep,
+  runUrl,
   announceImpl,
   token,
   log,
   lookupBranches,
 }: DriftCheckOptions): Promise<number> {
-  let report: ClassifiedDrift;
-  try {
-    report = classifyDrift(
-      detectDrift(parseMigrationList(raw)),
-      lookupBranches,
-    );
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    log(`Migration drift check could not run: ${message}`);
+  const reading = await retryingOnce(() => readMigrations(readList), {
+    isRetryable: (r) => "unreadable" in r,
+    delayMs: () => LIST_RETRY_MS,
+    sleep,
+    onRetry: (r) => {
+      if (!("unreadable" in r)) return;
+      log(
+        "::warning title=Migration list read again::" +
+          r.unreadable.replace(/\s+/g, " "),
+      );
+    },
+  });
+
+  if ("unreadable" in reading) {
+    log(`Migration drift check could not run: ${reading.unreadable}`);
+    log(HELD_NOTE);
     await announceImpl({
-      title: "Migration drift check could not run",
-      report:
-        `${message}\n\n` +
-        "Nothing was compared, so this is not an all clear: production may or " +
-        "may not be in step with git.\n" +
-        HELD_NOTE,
+      ...couldNotReadAlert({
+        check: "migration drift check",
+        next: "New merges are held off the live site until this passes, so run it again.",
+        error: reading.unreadable,
+        runUrl,
+      }),
       token,
     }).catch((alertErr: unknown) => {
       log(
@@ -314,6 +341,7 @@ export async function runDriftCheck({
     return 1;
   }
 
+  const report = classifyDrift(detectDrift(reading.rows), lookupBranches);
   const text = formatDriftReport(report);
   log(text);
 

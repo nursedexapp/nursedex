@@ -22,6 +22,8 @@
  * cannot drift. Nothing here parses SQL.
  */
 
+import { throwIfCliError } from "./supabase-cli-output";
+
 export interface ShapeRow {
   /** column, index, constraint, enum, rls or policy. */
   kind: string;
@@ -59,6 +61,7 @@ export interface ShapeComparison {
  * and the first is a query that never ran (L98).
  */
 export function parseShapeRows(raw: string): ShapeRow[] {
+  throwIfCliError(raw);
   const lines = raw.split("\n");
 
   let parsed: unknown;

@@ -20,6 +20,8 @@
  * every report rather than left as a silent gap.
  */
 
+import { couldNotReadAlert, throwIfCliError } from "./supabase-cli-output";
+
 const GB = 1024 ** 3;
 
 /**
@@ -86,6 +88,7 @@ function toBytes(value: unknown, field: string): number {
  * rather than report headroom on a production nobody actually looked at (L98).
  */
 export function parseUsageRows(raw: string): Usage {
+  throwIfCliError(raw);
   // From the first bracket to the END of the payload, not the first LINE that
   // opens one: the CLI pretty-prints its JSON across several lines, so reading
   // one line gets "[" on its own and JSON.parse throws on it. Any log lines
@@ -199,6 +202,7 @@ type AnnounceFn = (args: {
 export interface UsageCheckOptions {
   /** Raw stdout from `supabase db query --linked --file scripts/supabase-usage.sql`. */
   raw: string;
+  runUrl: string | undefined;
   announceImpl: AnnounceFn;
   token: string | undefined;
   log: (message: string) => void;
@@ -216,6 +220,7 @@ export interface UsageCheckOptions {
  */
 export async function runUsageCheck({
   raw,
+  runUrl,
   announceImpl,
   token,
   log,
@@ -236,11 +241,13 @@ export async function runUsageCheck({
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     log(`Supabase usage check could not run: ${message}`);
-    await alert(
-      "Supabase usage check could not run",
-      `${message}\n\nNothing was measured, so this is not a report of healthy ` +
-        "headroom: the account may be close to the cap and nobody would know.",
-    );
+    const { title, report } = couldNotReadAlert({
+      check: "Supabase usage check",
+      next: "How close the account is to its plan limits was not measured, so run it again.",
+      error: message,
+      runUrl,
+    });
+    await alert(title, report);
     return 1;
   }
 
