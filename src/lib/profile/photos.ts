@@ -145,7 +145,9 @@ export async function getSignedPhotoUrl(
 }
 
 export type PublicPhoto =
-  { kind: "signed"; url: string } | { kind: "missing" } | { kind: "refused" };
+  | { kind: "signed"; url: string }
+  | { kind: "missing" }
+  | { kind: "refused"; by: "Storage" | "the profile lookup" };
 
 export async function signPublicPhoto(
   path: string,
@@ -157,7 +159,7 @@ export async function signPublicPhoto(
 
   if (error.statusCode !== "404") {
     reportDbFailure(SIGNING, error);
-    return { kind: "refused" };
+    return { kind: "refused", by: "Storage" };
   }
 
   // eslint-disable-next-line local/require-visible-nurse-filter -- asks only whether any profile, public or not, still lists a file that storage has lost; a hidden or unverified nurse's lost photo must be reported too, and nothing read here reaches the response.
@@ -168,7 +170,7 @@ export async function signPublicPhoto(
     .limit(1);
   if (lookupError) {
     reportDbFailure("whether a profile lists a missing photo", lookupError);
-    return { kind: "refused" };
+    return { kind: "refused", by: "the profile lookup" };
   }
   if (listedBy.length > 0) {
     reportDbFailure("the file for a photo a profile still lists", error);

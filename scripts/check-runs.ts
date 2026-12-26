@@ -1,11 +1,8 @@
 export type CheckRunsGet = <T>(path: string) => Promise<T>;
 
-type CheckRunsPage<R> = { total_count?: number; check_runs?: R[] };
+type CheckRunsPage<R> = { check_runs?: R[] };
 
 const PAGE_SIZE = 100;
-
-const latestRunsPath = (repo: string, sha: string): string =>
-  `/repos/${repo}/commits/${sha}/check-runs?filter=latest&per_page=${PAGE_SIZE}`;
 
 export async function readCheckRunsNamed<R>(
   get: CheckRunsGet,
@@ -13,14 +10,15 @@ export async function readCheckRunsNamed<R>(
   sha: string,
   names: string[],
 ): Promise<R[]> {
-  const pages = await Promise.all(
+  const perName = await Promise.all(
     names.map((name) =>
-      get<CheckRunsPage<R>>(
+      readEveryPage<R>(
+        get,
         `${latestRunsPath(repo, sha)}&check_name=${encodeURIComponent(name)}`,
       ),
     ),
   );
-  return pages.flatMap((page) => page?.check_runs ?? []);
+  return perName.flat();
 }
 
 export async function readAllCheckRuns<R>(
@@ -28,13 +26,21 @@ export async function readAllCheckRuns<R>(
   repo: string,
   sha: string,
 ): Promise<R[]> {
+  return readEveryPage<R>(get, latestRunsPath(repo, sha));
+}
+
+function latestRunsPath(repo: string, sha: string): string {
+  return `/repos/${repo}/commits/${sha}/check-runs?filter=latest&per_page=${PAGE_SIZE}`;
+}
+
+async function readEveryPage<R>(get: CheckRunsGet, path: string): Promise<R[]> {
   const all: R[] = [];
   for (let page = 1; ; page += 1) {
-    const reply = await get<CheckRunsPage<R>>(
-      `${latestRunsPath(repo, sha)}&page=${page}`,
-    );
-    const runs = reply?.check_runs ?? [];
-    all.push(...runs);
-    if (runs.length < PAGE_SIZE) return all;
+    const reply = await get<CheckRunsPage<R>>(`${path}&page=${page}`);
+    if (!Array.isArray(reply?.check_runs)) {
+      throw new Error(`GitHub's reply to ${path} has no check_runs list`);
+    }
+    all.push(...reply.check_runs);
+    if (reply.check_runs.length < PAGE_SIZE) return all;
   }
 }

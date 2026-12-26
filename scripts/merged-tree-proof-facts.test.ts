@@ -28,7 +28,7 @@ function fakeApi(overrides: Record<string, unknown> = {}) {
     ],
     [`/repos/${REPO}/commits/${PUSHED}`]: { commit: { tree: { sha: TREE } } },
     [`/repos/${REPO}/commits/${HEAD}`]: { commit: { tree: { sha: TREE } } },
-    [`/repos/${REPO}/commits/${HEAD}/check-runs?filter=latest&per_page=100&check_name=authenticated%20e2e`]: {
+    [`/repos/${REPO}/commits/${HEAD}/check-runs?filter=latest&per_page=100&check_name=authenticated%20e2e&page=1`]: {
       check_runs: [
         { name: "authenticated e2e", status: "completed", conclusion: "success" },
       ],

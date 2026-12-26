@@ -62,9 +62,6 @@ describe("GET /api/nurse-photo/[token]", () => {
     expect(res.headers.get("cache-control")).toMatch(/max-age=\d+/);
   });
 
-  // The reason this route holds no lookup: one page load makes fifteen
-  // concurrent requests here, and a version that queried the database on each
-  // one lost six of fifteen photos under that fan-out on the preview.
   it("serves a photo without any lookup of its own", async () => {
     signPhoto.mockResolvedValue({
       kind: "signed",
@@ -101,12 +98,16 @@ describe("GET /api/nurse-photo/[token]", () => {
     expect(String(logged[0][1])).toContain("bucket unreachable");
   });
 
-  it("answers 502 when Storage refused, and never a redirect to nowhere", async () => {
-    signPhoto.mockResolvedValue({ kind: "refused" });
+  it("answers 502 when signing was refused, says by what, and never a redirect to nowhere", async () => {
+    signPhoto.mockResolvedValue({
+      kind: "refused",
+      by: "the profile lookup",
+    });
     const res = await request(encodePhotoToken(PATH));
     expect(res.status).toBe(502);
     expect(res.headers.get("location")).toBeNull();
     expect(logged).toHaveLength(1);
+    expect(String(logged[0][1])).toBe("refused by the profile lookup");
   });
 
   it("answers 404 for a photo that is gone, and logs no error", async () => {

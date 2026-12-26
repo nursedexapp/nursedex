@@ -30,7 +30,10 @@ export async function GET(
     return new NextResponse(null, { status: 404 });
   }
   if (photo.kind === "refused") {
-    console.error(`Could not sign nurse photo ${path}:`, "Storage refused");
+    console.error(
+      `Could not sign nurse photo ${path}:`,
+      `refused by ${photo.by}`,
+    );
     return new NextResponse(null, { status: 502 });
   }
 

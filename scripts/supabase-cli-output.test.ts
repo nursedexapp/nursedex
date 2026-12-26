@@ -112,6 +112,20 @@ describe("couldNotReadAlert", () => {
     expect(report).toContain("db.example");
   });
 
+  it.each([
+    "postgresql://postgres:hun@ter2@db.example:5432/postgres",
+    "host=db.example password='hunter2 ter2' user=u",
+    'host=db.example password="hunter2 ter2" user=u',
+  ])("keeps an awkward password out of Slack: %s", (error) => {
+    const { report } = couldNotReadAlert({
+      check: "x",
+      error,
+      runUrl: RUN_URL,
+    });
+    expect(report).not.toContain("ter2");
+    expect(report).toContain("db.example");
+  });
+
   it("cuts a long error at a word and cannot be broken out of its block", () => {
     const { report } = couldNotReadAlert({
       check: "x",

@@ -73,8 +73,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function withoutPasswords(text: string): string {
   return text
-    .replace(/(:\/\/[^\s:/@]+):[^\s@]+@/g, "$1:[removed]@")
-    .replace(/(password=)\S+/gi, "$1[removed]");
+    .replace(/(:\/\/[^\s:/@]+):\S+@/g, "$1:[removed]@")
+    .replace(/(password=)(?:'[^']*'|"[^"]*"|\S+)/gi, "$1[removed]");
 }
 
 function forSlackBlock(error: string): string {

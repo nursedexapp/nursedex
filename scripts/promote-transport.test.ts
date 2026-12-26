@@ -78,15 +78,18 @@ describe("reading a response", () => {
       [string, { headers: Record<string, string> }]
     >;
     expect(calls.map(([url]) => new URL(url).searchParams.get("check_name"))).toEqual(["x", "y"]);
+    for (const [url] of calls) {
+      expect(new URL(url).searchParams.get("filter")).toBe("latest");
+    }
     expect(calls[0][0]).toMatch(/^https:\/\/api\.github\.com\/repos\/o\/r\/commits\/abc123\//);
     expect(calls[0][1].headers.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 
   // An absent list is a real answer (no deployment yet); it must not crash.
-  it("reads a response with no list as an empty one, not a crash", async () => {
+  it("reads no deployments as empty, and refuses checks it cannot read", async () => {
     const fetcher = vi.fn(() => ok({})) as Fetcher;
     await expect(fetchDeployments(fetcher, SHA, TOKEN)).resolves.toEqual([]);
-    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).resolves.toEqual([]);
+    await expect(fetchChecks(fetcher, "o/r", SHA, TOKEN, ["x"])).rejects.toThrow(/no check_runs list/);
   });
 
   // The whole reason this layer is tested. A failed request must NOT come back

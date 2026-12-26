@@ -45,6 +45,14 @@ describe("readCheckRunsNamed", () => {
     expect(checks).toEqual([run("lint, typecheck, test")]);
   });
 
+  it("reads past the first page of one check's own results", async () => {
+    const { get } = commitWith(AFTER_THREE_WEEKS_WITHOUT_A_MERGE);
+    const checks = await readCheckRunsNamed(get, "o/r", "abc", [
+      "Check every scheduled job still runs",
+    ]);
+    expect(checks).toHaveLength(200);
+  });
+
   it("asks only for the latest run of each check, by its exact name", async () => {
     const { get, asked } = commitWith([]);
     await readCheckRunsNamed(get, "o/r", "abc", ["a & b", "c"]);
@@ -75,10 +83,14 @@ describe("readAllCheckRuns", () => {
     expect(asked).toHaveLength(1);
   });
 
-  it("reads a reply with no list as empty rather than asking forever", async () => {
+  it("refuses a reply with no list rather than reading it as no checks", async () => {
+    const noList = async <T>() => ({}) as T;
+    await expect(readAllCheckRuns(noList, "o/r", "abc")).rejects.toThrow(
+      /no check_runs list/,
+    );
     await expect(
-      readAllCheckRuns(async <T>() => ({}) as T, "o/r", "abc"),
-    ).resolves.toEqual([]);
+      readCheckRunsNamed(noList, "o/r", "abc", ["x"]),
+    ).rejects.toThrow(/no check_runs list/);
   });
 });
 

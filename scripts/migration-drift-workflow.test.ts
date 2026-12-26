@@ -56,9 +56,7 @@ describe("migration-drift workflow", () => {
     expect(EXECUTABLE).not.toMatch(/db\s+reset/);
   });
 
-  it("fails the step when any command in the pipeline fails", () => {
-    // Without pipefail, a failing `supabase migration list` would let the
-    // pipeline's exit status come from the checker reading empty stdin.
+  it("fails the step when linking to production or the check fails", () => {
     expect(WORKFLOW).toMatch(/set -euo pipefail/);
   });
 

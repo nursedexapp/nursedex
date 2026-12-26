@@ -95,7 +95,10 @@ describe("signPublicPhoto", () => {
       error: { message: "connection reset" },
     });
 
-    await expect(signPublicPhoto(PATH)).resolves.toEqual({ kind: "refused" });
+    await expect(signPublicPhoto(PATH)).resolves.toEqual({
+      kind: "refused",
+      by: "the profile lookup",
+    });
 
     expect(h.captureException).toHaveBeenCalledOnce();
     expect(String(h.captureException.mock.calls[0][0])).toContain(
@@ -107,7 +110,10 @@ describe("signPublicPhoto", () => {
     h.createSignedUrl.mockResolvedValue(
       refusal(403, "403", "new row violates row-level security policy"),
     );
-    await expect(signPublicPhoto(PATH)).resolves.toEqual({ kind: "refused" });
+    await expect(signPublicPhoto(PATH)).resolves.toEqual({
+      kind: "refused",
+      by: "Storage",
+    });
     expect(h.captureException).toHaveBeenCalledOnce();
     expect(h.contains).not.toHaveBeenCalled();
   });
