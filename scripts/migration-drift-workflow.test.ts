@@ -57,7 +57,9 @@ describe("migration-drift workflow", () => {
   });
 
   it("fails the step when linking to production or the check fails", () => {
-    expect(WORKFLOW).toMatch(/set -euo pipefail/);
+    expect(EXECUTABLE).toMatch(
+      /set -euo pipefail\n\s*supabase link [^\n]*\n\s*tsx scripts\/check-migration-drift\.ts/,
+    );
   });
 
   // #816: the check whose whole reason for existing is that nobody noticed had
