@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -58,4 +59,38 @@ it("sends the settled wording: usage", async () => {
   const { texts, options } = slack();
   await runUsageCheck({ ...options, raw: settled.cliReply });
   expect(texts).toEqual([settled.messages.usage]);
+});
+
+it("links the usage alert to the run it came from, through the real script", () => {
+  const script = `
+    globalThis.fetch = async (_url, init) => {
+      console.log("POSTED " + JSON.parse(init.body).text);
+      return new Response(JSON.stringify({ ok: true }));
+    };
+    require(${JSON.stringify(join(process.cwd(), "scripts/check-supabase-usage.ts"))});`;
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "-e", script],
+    {
+      input: settled.cliReply,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        SLACK_BOT_TOKEN: "xoxb-test",
+        GITHUB_SERVER_URL: "https://github.com",
+        GITHUB_REPOSITORY: "nursedexapp/nursedex",
+        GITHUB_RUN_ID: "51834440238",
+      },
+    },
+  );
+  expect(status).toBe(1);
+  expect(stdout).toContain(`POSTED ${settled.messages.usage}`);
+});
+
+it("links the drift alert to the run it came from", () => {
+  const source = readFileSync(
+    join(process.cwd(), "scripts/check-migration-drift.ts"),
+    "utf8",
+  );
+  expect(source).toMatch(/runUrl: currentRunUrl\(process\.env\)/);
 });
