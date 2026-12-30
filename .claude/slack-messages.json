@@ -43,5 +43,6 @@
     "src/lib/slack/invoice.ts",
     "src/lib/slack/requests.ts",
     "src/lib/slack/views.ts"
-  ]
+  ],
+  "conversionIssue": 1443
 }
