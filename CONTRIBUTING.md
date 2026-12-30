@@ -72,6 +72,29 @@ environment is absent reports a pass. `data-api.spec.ts` does this deliberately
 and is declared as an exception; the same guard fails any new spec that starts
 doing it silently.
 
+## Changing what a Slack message says
+
+`.claude/slack-messages.printed.json` holds every message this code can post to
+Slack, exactly as Slack receives it. After changing one, print them again and
+commit that file with the change:
+
+```
+npm run slack:messages
+```
+
+The print runs the code that posts, with made up people and nothing real behind
+it: no message is sent and no live system is read. It needs the installed
+packages, so run `npm ci` first in a fresh checkout.
+
+`npm test` prints again and names each message that differs from the file. It also
+names any code that posts to Slack and has no printed message. Add that message
+to `scripts/slack-messages/checks.ts` (the checks GitHub Actions runs),
+`alerts.ts` (the app's alerts) or `consulting.ts` (consulting requests), and list
+the file that words it in `.claude/slack-messages.json`.
+
+`"waiting": true` marks a message that does not meet the wording standard yet.
+Printing again keeps the mark. Take it off when you reword the message.
+
 ## Deploying a migration
 
 **Merging a PR does not deploy its migration.** The code ships to Vercel on merge; the database does not change until someone pushes it. Code that calls a function production does not have yet will fail for real users, so push the migration first, or immediately after.
