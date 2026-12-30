@@ -138,7 +138,10 @@ it("declares every file whose words reach a message", () => {
   const missing = [...new Set([...wording, ...sending])].filter(
     (path) => !declared.files.includes(path),
   );
-  expect(missing.sort()).toEqual([]);
+  expect(
+    missing.sort(),
+    "Each of these words a Slack message. List it under files in .claude/slack-messages.json.",
+  ).toEqual([]);
   expect(declared.files.filter((path) => !existsSync(path))).toEqual([]);
 });
 
