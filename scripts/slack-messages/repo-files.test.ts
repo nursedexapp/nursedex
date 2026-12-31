@@ -1,9 +1,45 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it } from "vitest";
-import { cronJobs } from "./repo-files";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cronJobs, filesThatShip } from "./repo-files";
+
+describe("the files that ship", () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "files-that-ship-"));
+    execFileSync("git", ["init", "-q", root]);
+  });
+  afterEach(() => rmSync(root, { recursive: true }));
+
+  it("leaves out one that git still lists and the disk no longer holds", () => {
+    writeFileSync(join(root, "kept.ts"), "kept");
+    writeFileSync(join(root, "gone.ts"), "gone");
+    execFileSync("git", ["-C", root, "add", "kept.ts", "gone.ts"]);
+    rmSync(join(root, "gone.ts"));
+    expect([...filesThatShip(root)]).toEqual([["kept.ts", "kept"]]);
+  });
+
+  it("fails on one that is there and cannot be read", () => {
+    symlinkSync(tmpdir(), join(root, "unread.ts"));
+    expect(() => filesThatShip(root)).toThrow("EISDIR");
+  });
+
+  it("fails when git lists nothing, never reading that as no messages", () => {
+    writeFileSync(join(root, "notes.md"), "no source file");
+    expect(() => filesThatShip(root)).toThrow(
+      `git listed no source files in ${root}, so nothing was read.`,
+    );
+  });
+});
 
 it("lists the folders that hold a job, and nothing else beside them", () => {
   const root = mkdtempSync(join(tmpdir(), "cron-jobs-"));
