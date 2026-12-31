@@ -20,6 +20,14 @@ function expected(key: string, kind: Expected["kind"]): Expected {
   return { key, kind, urgent: false };
 }
 
+export function asJson(value: unknown): string {
+  const plain = JSON.stringify(value, null, 2).replace(
+    /[^\x00-\x7f]/g,
+    (one) => `\\u${one.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+  return `${plain}\n`;
+}
+
 export function keepWaiting(
   messages: Message[],
   last: { key: string; waiting?: boolean }[],

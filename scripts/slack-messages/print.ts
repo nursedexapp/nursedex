@@ -5,7 +5,7 @@ import { APP_SETTINGS, printScenario } from "./app";
 import { checkMessages } from "./checks";
 import { inTime } from "./in-time";
 import { NOW } from "./made-up";
-import { keepWaiting, type Message } from "./message";
+import { asJson, keepWaiting, type Message } from "./message";
 import { standInForOutside } from "./stand-in";
 
 const ROOT = resolve(__dirname, "../..");
@@ -47,7 +47,7 @@ function keep(messages: Message[]): void {
       })
     : { messages: [] };
   const kept = { messages: keepWaiting(messages, last.messages) };
-  writeFileSync(KEPT, `${JSON.stringify(kept, null, 2)}\n`);
+  writeFileSync(KEPT, asJson(kept));
 }
 
 async function main(): Promise<void> {
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   try {
     const messages = await everyMessage(() => said.join("\n"));
     if (process.argv.includes("--write")) keep(messages);
-    else process.stdout.write(`${JSON.stringify({ messages }, null, 2)}\n`);
+    else process.stdout.write(asJson({ messages }));
   } catch (err: unknown) {
     process.stderr.write(
       `${said.join("\n")}\nThe Slack messages were not printed: ${err instanceof Error ? err.message : String(err)}\n`,

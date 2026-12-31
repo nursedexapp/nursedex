@@ -6,7 +6,7 @@
       "urgent": false,
       "payload": {
         "channel": "C0BF7SEJ4J2",
-        "text": "*The migration drift check could not read production's database*\n\nNew merges are held off the live site until this passes, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to…```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
+        "text": "*The migration drift check could not read production's database*\n\nNew merges are held off the live site until this passes, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to\u2026```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
       }
     },
     {
@@ -35,7 +35,7 @@
       "urgent": false,
       "payload": {
         "channel": "C0BF7SEJ4J2",
-        "text": "*The Supabase usage check could not read production's database*\n\nHow close the account is to its plan limits was not measured, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to…```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
+        "text": "*The Supabase usage check could not read production's database*\n\nHow close the account is to its plan limits was not measured, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to\u2026```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
       }
     },
     {
@@ -292,7 +292,7 @@
                 "style": "primary",
                 "text": {
                   "type": "plain_text",
-                  "text": "➕ New Request",
+                  "text": "\u2795 New Request",
                   "emoji": true
                 },
                 "action_id": "open_new_request"
@@ -327,11 +327,11 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟡 Awaiting triage"
+                "text": "*Status:*\n\ud83d\udfe1 Awaiting triage"
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -382,11 +382,11 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟡 Awaiting triage"
+                "text": "*Status:*\n\ud83d\udfe1 Awaiting triage"
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -463,7 +463,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟠 Awaiting approval"
+                "text": "*Status:*\n\ud83d\udfe0 Awaiting approval"
               },
               {
                 "type": "mrkdwn",
@@ -475,7 +475,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -562,7 +562,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟢 Approved, cleared to start"
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
               },
               {
                 "type": "mrkdwn",
@@ -574,7 +574,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -636,7 +636,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟢 Approved, cleared to start"
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
               },
               {
                 "type": "mrkdwn",
@@ -648,7 +648,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -714,7 +714,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n🟢 Approved, cleared to start"
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
               },
               {
                 "type": "mrkdwn",
@@ -726,7 +726,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -803,7 +803,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n⛔ Rejected"
+                "text": "*Status:*\n\u26d4 Rejected"
               },
               {
                 "type": "mrkdwn",
@@ -815,7 +815,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -897,21 +897,21 @@
             "type": "section",
             "text": {
               "type": "mrkdwn",
-              "text": "*Merged PRs*\n• <https://github.com/nursedexapp/nursedex/pull/1401|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1402|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwww>\n• <https://github.com/nursedexapp/nursedex/pull/1403|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield www>\n• <https://github.com/nursedexapp/nursedex/pull/1404|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield ww>\n• <https://github.com/nursedexapp/nursedex/pull/1405|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield w>\n• <https://github.com/nursedexapp/nursedex/pull/1406|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield.>\n• <https://github.com/nursedexapp/nursedex/pull/1407|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield>\n• <https://github.com/nursedexapp/nursedex/pull/1408|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1409|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1410|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1411|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1412|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwww>\n• <https://github.com/nursedexapp/nursedex/pull/1413|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam www>\n• <https://github.com/nursedexapp/nursedex/pull/1414|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam ww>\n• <https://github.com/nursedexapp/nursedex/pull/1415|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam w>\n• <https://github.com/nursedexapp/nursedex/pull/1416|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam.>"
+              "text": "*Merged PRs*\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1401|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1402|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1403|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield www>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1404|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1405|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1406|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield.>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1407|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1408|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1409|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1410|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1411|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1412|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1413|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam www>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1414|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1415|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1416|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam.>"
             }
           },
           {
             "type": "section",
             "text": {
               "type": "mrkdwn",
-              "text": "• <https://github.com/nursedexapp/nursedex/pull/1417|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam>\n• <https://github.com/nursedexapp/nursedex/pull/1418|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. ww>\n• <https://github.com/nursedexapp/nursedex/pull/1419|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. w>\n• <https://github.com/nursedexapp/nursedex/pull/1420|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile..>\n• <https://github.com/nursedexapp/nursedex/pull/1421|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.>\n• <https://github.com/nursedexapp/nursedex/pull/1422|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1423|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwww>\n• <https://github.com/nursedexapp/nursedex/pull/1424|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwww>"
+              "text": "\u2022 <https://github.com/nursedexapp/nursedex/pull/1417|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1418|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1419|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1420|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile..>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1421|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1422|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1423|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1424|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwww>"
             }
           },
           {
             "type": "section",
             "text": {
               "type": "mrkdwn",
-              "text": "*Hours:* 137.50 hrs billed (active) · wall 205.75 · commits 183.12\n*Cost:* $10312.50 at $75.00/hr"
+              "text": "*Hours:* 137.50 hrs billed (active) \u00b7 wall 205.75 \u00b7 commits 183.12\n*Cost:* $10312.50 at $75.00/hr"
             }
           }
         ]
@@ -943,7 +943,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Status:*\n✅ Done"
+                "text": "*Status:*\n\u2705 Done"
               },
               {
                 "type": "mrkdwn",
@@ -955,7 +955,7 @@
               },
               {
                 "type": "mrkdwn",
-                "text": "*Urgency:*\n🔴 Urgent"
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
               },
               {
                 "type": "mrkdwn",
@@ -1020,43 +1020,43 @@
             "fields": [
               {
                 "type": "mrkdwn",
-                "text": "*#1042* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.\n137.50 hrs × $75.00 = *$10312.50*"
+                "text": "*#1042* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.\n137.50 hrs \u00d7 $75.00 = *$10312.50*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1043* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened\n137.52 hrs × $75.00 = *$10313.75*"
+                "text": "*#1043* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened\n137.52 hrs \u00d7 $75.00 = *$10313.75*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1044* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwwww\n137.53 hrs × $75.00 = *$10315.00*"
+                "text": "*#1044* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwwww\n137.53 hrs \u00d7 $75.00 = *$10315.00*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1045* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwww\n137.55 hrs × $75.00 = *$10316.25*"
+                "text": "*#1045* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwww\n137.55 hrs \u00d7 $75.00 = *$10316.25*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1046* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) www\n137.57 hrs × $75.00 = *$10317.50*"
+                "text": "*#1046* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) www\n137.57 hrs \u00d7 $75.00 = *$10317.50*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1047* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) ww\n137.58 hrs × $75.00 = *$10318.75*"
+                "text": "*#1047* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) ww\n137.58 hrs \u00d7 $75.00 = *$10318.75*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1048* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) w\n137.60 hrs × $75.00 = *$10320.00*"
+                "text": "*#1048* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) w\n137.60 hrs \u00d7 $75.00 = *$10320.00*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1049* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com).\n137.62 hrs × $75.00 = *$10321.25*"
+                "text": "*#1049* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com).\n137.62 hrs \u00d7 $75.00 = *$10321.25*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1050* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com)\n137.63 hrs × $75.00 = *$10322.50*"
+                "text": "*#1050* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com)\n137.63 hrs \u00d7 $75.00 = *$10322.50*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1051* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwwww\n137.65 hrs × $75.00 = *$10323.75*"
+                "text": "*#1051* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwwww\n137.65 hrs \u00d7 $75.00 = *$10323.75*"
               }
             ]
           },
@@ -1065,11 +1065,11 @@
             "fields": [
               {
                 "type": "mrkdwn",
-                "text": "*#1052* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwww\n137.67 hrs × $75.00 = *$10325.00*"
+                "text": "*#1052* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwww\n137.67 hrs \u00d7 $75.00 = *$10325.00*"
               },
               {
                 "type": "mrkdwn",
-                "text": "*#1053* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwww\n137.68 hrs × $75.00 = *$10326.25*"
+                "text": "*#1053* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwww\n137.68 hrs \u00d7 $75.00 = *$10326.25*"
               }
             ]
           },

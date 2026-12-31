@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { alert, keepWaiting, nameMessages } from "./message";
+import { alert, asJson, keepWaiting, nameMessages } from "./message";
 
 const printed = [
   { ...alert("not-reworded"), payload: { text: "Old words" } },
@@ -20,6 +20,15 @@ it("keeps the waiting mark of a message printed again, and adds none", () => {
   expect(again.map((one) => one.payload)).toEqual(
     printed.map((one) => one.payload),
   );
+});
+
+it("writes a picture character or an accent as an escape that reads back the same", () => {
+  const text = "\u{1F7E1} Ren\u00e9e: 3 \u2192 4\nDone";
+  const written = asJson({ text });
+  expect(written).toBe(
+    '{\n  "text": "\\ud83d\\udfe1 Ren\\u00e9e: 3 \\u2192 4\\nDone"\n}\n',
+  );
+  expect(JSON.parse(written)).toEqual({ text });
 });
 
 it("fails, naming the message, where one posts nothing", () => {
