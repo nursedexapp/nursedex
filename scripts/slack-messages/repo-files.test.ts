@@ -9,16 +9,23 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cronJobs, filesThatShip } from "./repo-files";
 
 describe("the files that ship", () => {
   let root: string;
   beforeEach(() => {
+    const setByAGitHook = Object.keys(process.env).filter((name) =>
+      name.startsWith("GIT_"),
+    );
+    for (const name of setByAGitHook) vi.stubEnv(name, undefined);
     root = mkdtempSync(join(tmpdir(), "files-that-ship-"));
     execFileSync("git", ["init", "-q", root]);
   });
-  afterEach(() => rmSync(root, { recursive: true }));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(root, { recursive: true });
+  });
 
   it("leaves out one that git still lists and the disk no longer holds", () => {
     writeFileSync(join(root, "kept.ts"), "kept");
