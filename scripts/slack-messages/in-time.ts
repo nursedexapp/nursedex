@@ -92,6 +92,8 @@ function stopWithAllItStarted(pid: number): void {
   try {
     process.kill(-pid, "SIGKILL");
   } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException).code !== "ESRCH") throw err;
+    const macRefusesWhatHasJustEnded = "EPERM";
+    const { code } = err as NodeJS.ErrnoException;
+    if (code !== "ESRCH" && code !== macRefusesWhatHasJustEnded) throw err;
   }
 }

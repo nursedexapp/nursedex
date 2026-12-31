@@ -1,4 +1,3 @@
-import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
@@ -18,6 +17,7 @@ import {
   words,
 } from "./made-up";
 import { alert, recovery, reminder, type Message } from "./message";
+import { CRON_FOLDER, cronJobs } from "./repo-files";
 import type { Answer } from "./stand-in";
 
 const LONGEST_JOB = "publish-scheduled-posts";
@@ -63,14 +63,14 @@ export async function everyCronJobSaysTheSame(
   printed: Message[],
   said: () => string,
 ): Promise<void> {
-  const folder = join(root, "src/app/api/cron");
+  const folder = join(root, CRON_FOLDER);
   const opening = (message: Message | undefined, job: string) =>
     String(message?.payload.text).split("\n")[0].replace(job, "");
   const usual = opening(
     printed.find((one) => one.key === "cron-threw"),
     LONGEST_JOB,
   );
-  for (const job of readdirSync(folder)) {
+  for (const job of cronJobs(root)) {
     if (job === PRINTED_BY_SENTRY) continue;
     if (printed.some((one) => one.key === `cron-threw-${job}`)) continue;
     const { GET } = (await import(join(folder, job, "route.ts"))) as {

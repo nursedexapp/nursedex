@@ -1,6 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+export const CRON_FOLDER = "src/app/api/cron";
+
+export function cronJobs(root: string): string[] {
+  const folder = join(root, CRON_FOLDER);
+  return readdirSync(folder).filter((name) =>
+    existsSync(join(folder, name, "route.ts")),
+  );
+}
 
 const NOT_WHAT_SHIPS =
   /\.(test|spec)\.[a-z]+$|\.md$|^(docs|Documents|e2e|test|data|public)\/|\/__tests__\/|^scripts\/slack-messages\/|^\.claude\/|^package-lock\.json$/;

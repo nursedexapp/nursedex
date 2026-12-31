@@ -51,6 +51,8 @@ function keep(messages: Message[]): void {
 }
 
 async function main(): Promise<void> {
+  process.once("SIGINT", () => process.exit(130));
+  process.once("SIGTERM", () => process.exit(143));
   const said: string[] = [];
   for (const way of ["log", "info", "warn", "error"] as const) {
     console[way] = (...spoken: unknown[]) => void said.push(format(...spoken));
