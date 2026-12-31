@@ -18,11 +18,16 @@ export async function inTime<T>(
   what: string,
   work: Promise<T>,
   {
-    limitMs = timeLeft(),
+    limitMs = LIMIT_MS,
     said = () => "",
     stop = () => {},
   }: { limitMs?: number; said?: () => string; stop?: () => void } = {},
 ): Promise<T> {
+  const left = limitMs === LIMIT_MS ? timeLeft() : limitMs;
+  const why =
+    left < limitMs
+      ? `The whole print passed its limit of ${WHOLE_PRINT_SECONDS} seconds. It had reached: ${what}.`
+      : `${what} was stopped after ${limitMs / 1000} seconds.`;
   let timer: ReturnType<typeof wait> | undefined;
   const late = new Promise<never>((_done, fail) => {
     timer = wait(() => {
@@ -30,10 +35,10 @@ export async function inTime<T>(
       const printed = said().trim();
       fail(
         new Error(
-          `${what} was stopped after ${limitMs / 1000} seconds. It had printed${printed ? `:\n${printed}` : " nothing."}`,
+          `${why} It had printed${printed ? `:\n${printed}` : " nothing."}`,
         ),
       );
-    }, limitMs);
+    }, left);
   });
   try {
     return await Promise.race([work, late]);

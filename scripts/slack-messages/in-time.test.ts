@@ -14,7 +14,7 @@ it("names what was stopped, and what it had printed", async () => {
   );
 });
 
-it("stops a late step before the whole print runs out of time", async () => {
+it("puts a stop on the whole print, not on the step it was in, once the print is out of time", async () => {
   vi.resetModules();
   const uptime = vi.spyOn(process, "uptime").mockReturnValue(100);
   try {
@@ -22,7 +22,9 @@ it("stops a late step before the whole print runs out of time", async () => {
     uptime.mockReturnValue(144.98);
     await expect(
       started("Printing last", new Promise(() => {})),
-    ).rejects.toThrow("Printing last was stopped after 0.02 seconds.");
+    ).rejects.toThrow(
+      /^The whole print passed its limit of 45 seconds\. It had reached: Printing last\. It had printed nothing\.$/,
+    );
   } finally {
     uptime.mockRestore();
   }
