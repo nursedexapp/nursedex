@@ -56,8 +56,8 @@ const { status, signal, error } = spawnSync(
 if (error || signal) {
   const why =
     error?.code === "ETIMEDOUT"
-      ? `scripts/slack-messages/print.ts was stopped after ${LIMIT_MS / 1000} seconds. Anything it had printed is above.`
+      ? `scripts/slack-messages/print.ts was stopped after ${LIMIT_MS / 1000} seconds, before it could say which message it was printing.`
       : (error?.message ?? `stopped by ${signal}`);
   console.error(`The Slack messages were not printed: ${why}`);
 }
-process.exit(status ?? 1);
+process.exitCode = status ?? 1;

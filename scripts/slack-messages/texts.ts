@@ -1,9 +1,10 @@
 import ts from "typescript";
+import { CODE_FILE } from "./senders";
 
 const SHORTEST_TEXT = 12;
 
 export function textsIn(path: string, source: string): string[] {
-  const found = /\.tsx?$/.test(path)
+  const found = CODE_FILE.test(path)
     ? literalsIn(path, source)
     : [...source.matchAll(/"([^"\n]+)"/g)].map((match) => match[1]);
   return found

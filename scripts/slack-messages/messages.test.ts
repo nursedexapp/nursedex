@@ -15,6 +15,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { readExecuted, type Executed } from "./executed";
 import { filesThatShip } from "./repo-files";
 import {
+  CODE_FILE,
   filesNamingSlackOutsideCode,
   findSenders,
   type Senders,
@@ -142,7 +143,7 @@ it("declares every file whose words reach a message", () => {
         sent.includes(JSON.stringify(words).slice(1, -1)),
       ),
     )
-    .filter(([path]) => executed.loaded(path) || !/\.tsx?$/.test(path))
+    .filter(([path]) => executed.loaded(path) || !CODE_FILE.test(path))
     .map(([path]) => path);
   const sending = senders.places.map((place) => place.file);
   const missing = [...new Set([...wording, ...sending])].filter(

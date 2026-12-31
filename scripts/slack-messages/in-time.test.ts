@@ -14,6 +14,20 @@ it("names what was stopped, and what it had printed", async () => {
   );
 });
 
+it("stops a late step before the whole print runs out of time", async () => {
+  vi.resetModules();
+  const uptime = vi.spyOn(process, "uptime").mockReturnValue(100);
+  try {
+    const { inTime: started } = await import("./in-time");
+    uptime.mockReturnValue(144.98);
+    await expect(
+      started("Printing last", new Promise(() => {})),
+    ).rejects.toThrow("Printing last was stopped after 0.02 seconds.");
+  } finally {
+    uptime.mockRestore();
+  }
+});
+
 it("hands back what finished in time", async () => {
   await expect(inTime("Printing", Promise.resolve("done"))).resolves.toBe(
     "done",

@@ -1,16 +1,24 @@
 import { spawn } from "node:child_process";
 
 const LIMIT_MS = 40_000;
+const WHOLE_PRINT_SECONDS = 45;
+const startedAt = process.uptime();
 const wait = globalThis.setTimeout;
 const stopWaiting = globalThis.clearTimeout;
 const running = new Set<number>();
 process.on("exit", () => running.forEach(stopWithAllItStarted));
 
+function timeLeft(): number {
+  const spent = process.uptime() - startedAt;
+  const left = Math.round((WHOLE_PRINT_SECONDS - spent) * 1000);
+  return Math.max(0, Math.min(LIMIT_MS, left));
+}
+
 export async function inTime<T>(
   what: string,
   work: Promise<T>,
   {
-    limitMs = LIMIT_MS,
+    limitMs = timeLeft(),
     said = () => "",
     stop = () => {},
   }: { limitMs?: number; said?: () => string; stop?: () => void } = {},

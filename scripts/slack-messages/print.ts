@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { format } from "node:util";
 import { APP_SETTINGS, printScenario } from "./app";
 import { checkMessages } from "./checks";
 import { inTime } from "./in-time";
@@ -52,7 +53,7 @@ function keep(messages: Message[]): void {
 async function main(): Promise<void> {
   const said: string[] = [];
   for (const way of ["log", "info", "warn", "error"] as const) {
-    console[way] = (...spoken: unknown[]) => void said.push(spoken.join(" "));
+    console[way] = (...spoken: unknown[]) => void said.push(format(...spoken));
   }
   try {
     const messages = await everyMessage(() => said.join("\n"));
