@@ -1,0 +1,1116 @@
+{
+  "messages": [
+    {
+      "key": "migration-drift-unreadable",
+      "kind": "alert",
+      "urgent": false,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "*The migration drift check could not read production's database*\n\nNew merges are held off the live site until this passes, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to\u2026```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
+      }
+    },
+    {
+      "key": "migration-drift",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Migration drift detected\n\nDatabase migration drift detected.\n\nCommitted to git but NOT applied to production: 101, 102, 103, 104, 105, 106\nLive code may already be querying what these migrations create, so this\nis the gap worth closing first. Apply them the way migrations reach this\nproject, then confirm with:\n  npx supabase migration list --linked\n\nFor the next one: a migration that live code DEPENDS on is applied\nBEFORE its pull request merges, not after. A merge whose migration is\nnot applied yet is held back from production until it is, so applying\nafterwards holds up every release behind it.\n\nApplied to production, still on a branch: 107 (origin/feat/remember-the-search-a-family-saved-last, origin/fix/show-the-photo-a-nurse-uploaded-first), 108 (origin/feat/remember-the-search-a-family-saved-last, origin/fix/show-the-photo-a-nurse-uploaded-first), 109 (origin/feat/remember-the-search-a-family-saved-last, origin/fix/show-the-photo-a-nurse-uploaded-first)\nThis is the safe order for a migration live code depends on, and it\nclears itself when the branch merges. No action needed.\n\nApplied to production but on NO branch in this repository: 110, 111, 112\nSomebody applied SQL that exists nowhere in git. Commit the migration so\na rebuilt database matches production.\n\nProduction is held on the version it is serving now: new merges are built\nbut not put live while this check is red. Once it is fixed, re-run this\ncheck (Actions, Migration Drift, Run workflow) and the newest merge goes\nlive by itself.\n\nA migration pasted into the Supabase dashboard also needs its row written\nto supabase_migrations.schema_migrations, or this check keeps reporting it\nunapplied and the release stays held (#909)."
+      }
+    },
+    {
+      "key": "migration-drift-branches-unread",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Migration drift detected\n\nDatabase migration drift detected.\n\nCommitted to git but NOT applied to production: 101, 102, 103, 104, 105, 106\nLive code may already be querying what these migrations create, so this\nis the gap worth closing first. Apply them the way migrations reach this\nproject, then confirm with:\n  npx supabase migration list --linked\n\nFor the next one: a migration that live code DEPENDS on is applied\nBEFORE its pull request merges, not after. A merge whose migration is\nnot applied yet is held back from production until it is, so applying\nafterwards holds up every release behind it.\n\nApplied to production, and the branch lookup could not run: 107, 108, 109, 110, 111, 112\nThis is not an all clear. Nothing was established about where these came\nfrom, so they are reported rather than excused. Check that the checkout\nhas full history (fetch-depth: 0).\n\nProduction is held on the version it is serving now: new merges are built\nbut not put live while this check is red. Once it is fixed, re-run this\ncheck (Actions, Migration Drift, Run workflow) and the newest merge goes\nlive by itself.\n\nA migration pasted into the Supabase dashboard also needs its row written\nto supabase_migrations.schema_migrations, or this check keeps reporting it\nunapplied and the release stays held (#909)."
+      }
+    },
+    {
+      "key": "usage-unreadable",
+      "kind": "alert",
+      "urgent": false,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "*The Supabase usage check could not read production's database*\n\nHow close the account is to its plan limits was not measured, so run it again.\n```DbConnectError: failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to `host=127.0.0.1 user=u database=postgres`: dial error (connect ECONNREFUSED 127.0.0.1:1)failed to connect to postgres: failed to connect to\u2026```\n<https://github.com/nursedexapp/nursedex/actions/runs/51834440238|View run>"
+      }
+    },
+    {
+      "key": "usage-near-limit",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Supabase usage is approaching the plan's included allowance\n\nSupabase usage has passed 75% of what the plan includes: database and file storage.\n\ndatabase: 7.9 GB of 8.0 GB included (99%)\nfile storage: 99.0 GB of 100.0 GB included (99%)\n\nNot measured here, and not readable from the database: egress and monthly active users. Supabase's public API exposes no usage endpoint, so those two can only be seen on the billing page, and either can bind before the numbers above do.\n\nThe spend cap is on, so passing the included usage does not raise a bill: it restricts the project, and the database can go read only. That reaches people as saves failing everywhere, naming nothing. The choice between trimming usage and lifting the cap belongs here, while there is still headroom, not during an outage."
+      }
+    },
+    {
+      "key": "permission-check-failed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Production permission check failed\n\nProduction permission surface: 71 finding(s) across 67 grants checked.\n\n  FAIL  Function get_nurse_contact is missing from production entirely (expected it to exist, for: a family reading the contact details of a nurse they revealed (the reveal money path)).\n  FAIL  Function get_nurse_contact is missing from production entirely (expected it to exist, for: a family reading the contact details of a nurse they revealed (the reveal money path)).\n  FAIL  anon can no longer EXECUTE get_public_nurse_by_slug. This breaks: anyone opening a nurse profile page.\n  FAIL  authenticated can no longer EXECUTE get_public_nurse_by_slug. This breaks: anyone opening a nurse profile page.\n  FAIL  anon can no longer EXECUTE calculate_distance. This breaks: distance shown on search results (pure geo-math, no data).\n  FAIL  authenticated can no longer EXECUTE calculate_distance. This breaks: distance shown on search results (pure geo-math, no data).\n  FAIL  anon can now EXECUTE check_reveal_rate_limit, and should not be able to. Intent: a family's remaining daily reveals, read before the reveal button fires.\n  FAIL  authenticated can no longer EXECUTE check_reveal_rate_limit. This breaks: a family's remaining daily reveals, read before the reveal button fires.\n  FAIL  anon can now EXECUTE increment_nurse_analytics, and should not be able to. Intent: profile view and reveal counters on a nurse's dashboard.\n  FAIL  authenticated can no longer EXECUTE increment_nurse_analytics. This breaks: profile view and reveal counters on a nurse's dashboard.\n  FAIL  anon can now EXECUTE increment_save_count_for_upsell, and should not be able to. Intent: the save-count upsell shown to a nurse.\n  FAIL  authenticated can no longer EXECUTE increment_save_count_for_upsell. This breaks: the save-count upsell shown to a nurse.\n  FAIL  anon can now EXECUTE request_review_removal, and should not be able to. Intent: a family asking for their own review to be removed.\n  FAIL  authenticated can no longer EXECUTE request_review_removal. This breaks: a family asking for their own review to be removed.\n  FAIL  anon can now EXECUTE dispute_review, and should not be able to. Intent: a nurse disputing a review left about them.\n  FAIL  authenticated can no longer EXECUTE dispute_review. This breaks: a nurse disputing a review left about them.\n  FAIL  anon can no longer EXECUTE submit_external_review. This breaks: an external reviewer submitting a review from an emailed link, logged out.\n  FAIL  authenticated can no longer EXECUTE submit_external_review. This breaks: an external reviewer submitting a review from an emailed link, logged out.\n  FAIL  anon can no longer EXECUTE verify_external_review. This breaks: an external reviewer verifying their review from an emailed link, logged out.\n  FAIL  authenticated can no longer EXECUTE verify_external_review. This breaks: an external reviewer verifying their review from an emailed link, logged out.\n  FAIL  anon can no longer EXECUTE is_admin. This breaks: evaluated inside RLS policies for every role, including anon.\n  FAIL  authenticated can no longer EXECUTE is_admin. This breaks: evaluated inside RLS policies for every role, including anon.\n  FAIL  anon can now EXECUTE reveal_nurse, and should not be able to. Intent: spends a capped daily reveal and writes the reveal in one transaction; service_role only, so a client cannot spend its own slots.\n  FAIL  authenticated can now EXECUTE reveal_nurse, and should not be able to. Intent: spends a capped daily reveal and writes the reveal in one transaction; service_role only, so a client cannot spend its own slots.\n  FAIL  anon can now EXECUTE consume_reveal_rate_limit, and should not be able to. Intent: the daily reveal counter is system-managed; service_role only.\n  FAIL  authenticated can now EXECUTE consume_reveal_rate_limit, and should not be able to. Intent: the daily reveal counter is system-managed; service_role only.\n  FAIL  anon can now EXECUTE apply_subscription_event, and should not be able to. Intent: applied from the Stripe webhook; service_role only.\n  FAIL  authenticated can now EXECUTE apply_subscription_event, and should not be able to. Intent: applied from the Stripe webhook; service_role only.\n  FAIL  anon can now EXECUTE complete_consulting_request, and should not be able to. Intent: claims a consulting request and writes its billable time entry in one transaction (#663); service_role only, so nobody but the /done route can bill work.\n  FAIL  authenticated can now EXECUTE complete_consulting_request, and should not be able to. Intent: claims a consulting request and writes its billable time entry in one transaction (#663); service_role only, so nobody but the /done route can bill work.\n  FAIL  anon can now EXECUTE increment_consent_tally, and should not be able to. Intent: counts cookie banner showings and first answers per day (migration 071); service_role only, called by the tally server action, so a browser cannot write the count directly.\n  FAIL  authenticated can now EXECUTE increment_consent_tally, and should not be able to. Intent: counts cookie banner showings and first answers per day (migration 071); service_role only, called by the tally server action, so a browser cannot write the count directly.\n  FAIL  anon can now EXECUTE get_user_role, and should not be able to. Intent: dead code, no caller (migration 052 deliberately did not re-grant it).\n  FAIL  authenticated can now EXECUTE get_user_role, and should not be able to. Intent: dead code, no caller (migration 052 deliberately did not re-grant it).\n  FAIL  anon can now EXECUTE resolve_review_link, and should not be able to. Intent: dead code, no caller left; stays revoked rather than re-opening a function nothing uses.\n  FAIL  authenticated can now EXECUTE resolve_review_link, and should not be able to. Intent: dead code, no caller left; stays revoked rather than re-opening a function nothing uses.\n  FAIL  anon can now EXECUTE handle_new_user, and should not be able to. Intent: trigger on auth.users.\n  FAIL  authenticated can now EXECUTE handle_new_user, and should not be able to. Intent: trigger on auth.users.\n  FAIL  anon can now EXECUTE handle_updated_at, and should not be able to. Intent: trigger, updated_at maintenance.\n  FAIL  authenticated can now EXECUTE handle_updated_at, and should not be able to. Intent: trigger, updated_at maintenance.\n  FAIL  anon can now EXECUTE handle_name_change, and should not be able to. Intent: trigger.\n  FAIL  authenticated can now EXECUTE handle_name_change, and should not be able to. Intent: trigger.\n  FAIL  anon can now EXECUTE handle_credential_change, and should not be able to. Intent: trigger.\n  FAIL  authenticated can now EXECUTE handle_credential_change, and should not be able to. Intent: trigger.\n  FAIL  anon can now EXECUTE recalculate_nurse_rating, and should not be able to. Intent: trigger, recomputes a nurse's rating from reviews.\n  FAIL  authenticated can now EXECUTE recalculate_nurse_rating, and should not be able to. Intent: trigger, recomputes a nurse's rating from reviews.\n  FAIL  anon can now EXECUTE consulting_touch_updated_at, and should not be able to. Intent: trigger.\n  FAIL  authenticated can now EXECUTE consulting_touch_updated_at, and should not be able to. Intent: trigger.\n  FAIL  anon can now EXECUTE rls_auto_enable, and should not be able to. Intent: event trigger, enables RLS on new tables.\n  FAIL  authenticated can now EXECUTE rls_auto_enable, and should not be able to. Intent: event trigger, enables RLS on new tables.\n  FAIL  anon can now EXECUTE guard_users_protected_columns, and should not be able to. Intent: trigger, blocks self-escalation of role / is_suspended / is_deleted.\n  FAIL  authenticated can now EXECUTE guard_users_protected_columns, and should not be able to. Intent: trigger, blocks self-escalation of role / is_suspended / is_deleted.\n  FAIL  anon can now EXECUTE guard_nurse_profiles_protected_columns, and should not be able to. Intent: trigger, blocks self-verification of a nurse profile.\n  FAIL  authenticated can now EXECUTE guard_nurse_profiles_protected_columns, and should not be able to. Intent: trigger, blocks self-verification of a nurse profile.\n  FAIL  anon can now EXECUTE guard_reviews_self_write, and should not be able to. Intent: trigger, blocks a nurse writing their own review.\n  FAIL  authenticated can now EXECUTE guard_reviews_self_write, and should not be able to. Intent: trigger, blocks a nurse writing their own review.\n  FAIL  anon can now EXECUTE guard_hires_self_write, and should not be able to. Intent: trigger, blocks a nurse writing their own hire.\n  FAIL  authenticated can now EXECUTE guard_hires_self_write, and should not be able to. Intent: trigger, blocks a nurse writing their own hire.\n  FAIL  Function copy_the_saved_searches_of_a_family exists in production but declares no expected grants. Add it to FUNCTION_GRANTS in scripts/prod-smoke.ts and say who is meant to call it.\n  FAIL  Table nurse_profiles is missing from production entirely (expected SELECT for anon, for: a logged-out visitor browsing the nurse directory).\n  FAIL  anon can no longer INSERT on waitlist. This breaks: a logged-out visitor joining the waitlist (migration 045 broke exactly this).\n  FAIL  anon can no longer INSERT on contact_submissions. This breaks: a logged-out visitor sending the contact form.\n  FAIL  anon can no longer SELECT on reviews. This breaks: approved reviews shown on a public nurse profile.\n  FAIL  authenticated can no longer INSERT on reveals. This breaks: a family revealing a nurse.\n  FAIL  authenticated can no longer SELECT on reveals. This breaks: a family seeing the nurses they have already revealed.\n  FAIL  authenticated can no longer SELECT on subscriptions. This breaks: checking a family holds Family Access before a reveal.\n  FAIL  authenticated can no longer INSERT on hires. This breaks: a family recording that they hired a nurse.\n  FAIL  authenticated can no longer INSERT on reviews. This breaks: a family leaving a review.\n  FAIL  authenticated can no longer INSERT on saved_nurses. This breaks: a family saving a nurse.\n  FAIL  authenticated can no longer UPDATE on nurse_profiles. This breaks: a nurse editing their own profile.\n  FAIL  authenticated can no longer UPDATE on users. This breaks: a new signup selecting their role during onboarding (migration 046 broke exactly this).\n\nA migration changed what production allows. Fix it with a new migration and `npx supabase db push`; merging alone does not deploy migrations."
+      }
+    },
+    {
+      "key": "legacy-host-failed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Legacy Supabase host check failed\n\nLegacy Supabase host FAILING. 7 of 7 URL(s) on fisuhtkzhyttdmqoivlp.supabase.co are no longer serving.\n\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-1.webp\n    getaddrinfo ENOTFOUND fisuhtkzhyttdmqoivlp.supabase.co\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-2.webp\n    HTTP 404\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-3.webp\n    HTTP 404\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-4.webp\n    HTTP 404\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-5.webp\n    HTTP 404\n  https://fisuhtkzhyttdmqoivlp.supabase.co/storage/v1/object/public/blog-images/posts/how-to-choose-a-night-nurse-for-a-newborn-part-6.webp\n    HTTP 404\n  https://fisuhtkzhyttdmqoivlp.supabase.co/auth/v1/health\n    identified as nothing, expected fisuhtkzhyttdmqoivlp (HTTP 502)\n\nWhy this matters: the NurseDex app talks to this host for every database\nread, storage object and API call, and published blog images have it baked\ninto their stored addresses. If it has stopped serving, blog images are\nblank and the app is degraded or down. See #744."
+      }
+    },
+    {
+      "key": "stale-pull-requests",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Pull requests have been open for weeks\n\n6 pull requests have been open 14 days or more, out of 8 open.\n\n#1401 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for. (120 days, checks failing)\nhttps://github.com/nursedexapp/nursedex/pull/1401\n\n#1405 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked. (116 days, checks failing)\nhttps://github.com/nursedexapp/nursedex/pull/1405\n\n#1402 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for (119 days, checks still running after all this time)\nhttps://github.com/nursedexapp/nursedex/pull/1402\n\n#1403 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked ww (118 days, checks passing)\nhttps://github.com/nursedexapp/nursedex/pull/1403\n\n#1404 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked w (117 days, checks could not be read)\nhttps://github.com/nursedexapp/nursedex/pull/1404\n\n#1406 Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked (115 days, checks passing)\nhttps://github.com/nursedexapp/nursedex/pull/1406\n\nPlus 2 dependabot pull requests over 14 days old (1 failing). Triaging those is #814."
+      }
+    },
+    {
+      "key": "scheduled-jobs-overdue",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Scheduled jobs are not completing\n\n11 of 12 scheduled jobs have not completed successfully within their own interval.\n\nAccount Refused (account.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched, and GitHub refused to start the job before any step ran. GitHub said: \"The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings\". The remedy is on the account, usually billing or a spending limit, and not in the job.\nBroken Job (broken.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched and its steps executed, and it did not succeed (failure). The schedule is still firing and the job itself is broken, so read that run's log.\nFailing For Months (long-failing.yml) has not succeeded in its last 100 scheduled runs, which go back 100 days, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched and its steps executed, and it did not succeed (failure). The schedule is still firing and the job itself is broken, so read that run's log.\nNever Dispatched (never-dispatched.yml) has never completed successfully, against an expected interval of 24 hours.\n  Nothing has been dispatched on its schedule at all, so this is the schedule having stopped rather than the job failing.\nNo Runner Free (no-runner.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched, and GitHub found no runner to start the job on before any step ran. GitHub said: \"The job was not acquired by Runner of type hosted even after multiple attempts\". That is a GitHub capacity problem, not the job and not the account, and the next scheduled run usually clears it.\nRefused For Another Reason (other-refusal.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched, and GitHub refused to start the job before any step ran. GitHub said: \"Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the w\". Nothing in the job ran, so GitHub's reason is the place to start.\nStopped Firing (stopped.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-09-06 succeeded, and nothing has been dispatched since, so the schedule has stopped firing rather than the job failing. Check whether GitHub has disabled the workflow in the Actions tab.\nSteps Unread (unread.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched and did not succeed (failure), but whether any step ran could not be read, so this is either a broken job or GitHub refusing to start it. That run's log tells you which: a refused run has none, and its annotations in the Actions tab say whether it was the account (billing or a spending limit) or GitHub having no runner free.\nRefused In Silence (unstated.yml) last succeeded 45 days ago, against an expected interval of 24 hours.\n  The run on 2026-10-20 was dispatched, and GitHub refused to start the job before any step ran. GitHub gave no reason on the run. The two causes seen so far are the account (billing or a spending limit) and GitHub having no runner free, and the run's annotations in the Actions tab say which.\nJob Watchdog (watchdog.yml) was last dispatched 45 days ago, against an expected interval of 24 hours.\npublish-scheduled-posts (vercel.json (/api/cron/publish-scheduled-posts)) last succeeded 45 days ago, against an expected interval of 24 hours.\n\nWhat is measured is the last SUCCESSFUL run, and for the jobs above with no dispatch state named, that is either not being dispatched at all or failing every time. The second case is already alerting on its own; the first produces no error and no log, which is why this exists. GitHub disables a scheduled workflow after 60 days without repository activity, and a Vercel cron can stop being dispatched just as quietly. Check the Actions tab, or Vercel's cron log.\n\nRunning one of these by hand is worth doing, because it proves the script still works before the next scheduled window. It will not clear this alert: only runs GitHub dispatched on the schedule are counted here, so what clears it is the job's next scheduled run succeeding.\n\nThe one line above that says DISPATCHED is the watchdog reading itself, and it is judged only on whether its own schedule still fires. A run of it that fired and failed already alerts through its own red run, so judging itself on success instead would latch it red permanently after the first job it correctly reported.\n\nconsulting-invoice (vercel.json (/api/cron/consulting-invoice)) took 59s of its 60s budget on its last run. A run that reaches the ceiling stops partway through its batch and reports nothing about what it skipped."
+      }
+    },
+    {
+      "key": "scheduled-jobs-watchdog-never-ran",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Scheduled jobs are not completing\n\n1 of 3 scheduled jobs have not completed successfully within their own interval.\n\nJob Watchdog (watchdog.yml) has never been dispatched on its schedule, against an expected interval of 24 hours.\n\nWhat is measured is the last SUCCESSFUL run, and for the jobs above with no dispatch state named, that is either not being dispatched at all or failing every time. The second case is already alerting on its own; the first produces no error and no log, which is why this exists. GitHub disables a scheduled workflow after 60 days without repository activity, and a Vercel cron can stop being dispatched just as quietly. Check the Actions tab, or Vercel's cron log.\n\nRunning one of these by hand is worth doing, because it proves the script still works before the next scheduled window. It will not clear this alert: only runs GitHub dispatched on the schedule are counted here, so what clears it is the job's next scheduled run succeeding.\n\nThe one line above that says DISPATCHED is the watchdog reading itself, and it is judged only on whether its own schedule still fires. A run of it that fired and failed already alerts through its own red run, so judging itself on success instead would latch it red permanently after the first job it correctly reported."
+      }
+    },
+    {
+      "key": "scheduled-jobs-near-budget",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "A scheduled job is close to its time budget\n\nAll 3 scheduled jobs are running, but some are close to their time budget.\n\nconsulting-invoice (vercel.json (/api/cron/consulting-invoice)) took 59s of its 60s budget on its last run. A run that reaches the ceiling stops partway through its batch and reports nothing about what it skipped."
+      }
+    },
+    {
+      "key": "scheduled-jobs-unreadable",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Scheduled job watchdog could not run\n\nThe heartbeat endpoint answered 503 Service Unavailable: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the\n\nNothing was checked, so this is not an all clear: a job may have stopped running and nobody would know."
+      }
+    },
+    {
+      "key": "schema-drift-observed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Production's schema differs from the migrations (observing, not failing)\n\nCompared 12 facts about the public schema.\n\n6 in the migrations but not in production:\n  column saved_searches.a_0: text, not null, default 'a'\n  column saved_searches.a_1: text, not null, default 'a'\n  column saved_searches.a_2: text, not null, default 'a'\n  column saved_searches.a_3: text, not null, default 'a'\n  column saved_searches.a_4: text, not null, default 'a'\n  column saved_searches.a_5: text, not null, default 'a'\n\n6 in production but not in the migrations:\n  column saved_searches.b_0: text, not null, default 'b'\n  column saved_searches.b_1: text, not null, default 'b'\n  column saved_searches.b_2: text, not null, default 'b'\n  column saved_searches.b_3: text, not null, default 'b'\n  column saved_searches.b_4: text, not null, default 'b'\n  column saved_searches.b_5: text, not null, default 'b'\n\n6 in both, and different:\n  policy A family reads only the searches it saved itself, part 1\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 2\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 3\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 4\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 5\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 6\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)"
+      }
+    },
+    {
+      "key": "schema-drift",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Production's schema is not what the migrations build\n\nCompared 12 facts about the public schema.\n\n6 in the migrations but not in production:\n  column saved_searches.a_0: text, not null, default 'a'\n  column saved_searches.a_1: text, not null, default 'a'\n  column saved_searches.a_2: text, not null, default 'a'\n  column saved_searches.a_3: text, not null, default 'a'\n  column saved_searches.a_4: text, not null, default 'a'\n  column saved_searches.a_5: text, not null, default 'a'\n\n6 in production but not in the migrations:\n  column saved_searches.b_0: text, not null, default 'b'\n  column saved_searches.b_1: text, not null, default 'b'\n  column saved_searches.b_2: text, not null, default 'b'\n  column saved_searches.b_3: text, not null, default 'b'\n  column saved_searches.b_4: text, not null, default 'b'\n  column saved_searches.b_5: text, not null, default 'b'\n\n6 in both, and different:\n  policy A family reads only the searches it saved itself, part 1\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 2\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 3\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 4\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 5\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)\n  policy A family reads only the searches it saved itself, part 6\n    migrations: SELECT to authenticated using (family_user_id = auth.uid())\n    production: SELECT to public using (true)"
+      }
+    },
+    {
+      "key": "health-checks-failed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Third party health checks failed\n\n(log truncated: showing the last 2500 characters)\n\n again on her profile.\nFAIL service 20: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 21: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 22: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 23: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 24: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 25: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 26: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 27: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 28: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 29: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 30: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 31: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 32: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 33: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 34: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 35: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 36: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 37: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 38: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 39: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.\nFAIL service 40: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile."
+      }
+    },
+    {
+      "key": "health-checks-failed-in-silence",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Third party health checks failed\n\nThe job failed and produced no output at all, so there is nothing here saying why. That usually means it died before the checks ran (a missing secret, a failed install). The run's own log in the Actions tab is the only remaining source."
+      }
+    },
+    {
+      "key": "health-checks-failed-without-a-log",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Third party health checks failed\n\nThe log at run.log could not be read: ENOENT: no such file or directory, open 'run.log'"
+      }
+    },
+    {
+      "key": "cron-threw",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Cron failed: `publish-scheduled-posts`\ncanceling statement due to statement timeout while reading the row of Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the wwww"
+      }
+    },
+    {
+      "key": "cron-answered-an-error",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Cron failed: `publish-scheduled-posts`\ncron \"publish-scheduled-posts\" returned status 500"
+      }
+    },
+    {
+      "key": "stripe-webhook-failed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Stripe webhook failed: `customer.subscription.updated` (event `evt_1ExampleExampleExampleEx`)\nthe subscription this event updates could not be read: canceling statement due to statement timeout while reading the row of Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the wwww"
+      }
+    },
+    {
+      "key": "data-drift",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Stored data has drifted from what it describes.\n\n*Profile completeness* (67 of 134 listed nurses)\n60 scored below what the profile earns (by 1 to 10 points)\n7 scored above what the profile earns\nRepair with `npx tsx scripts/completeness-drift.ts --apply`.\n\n*Zip coordinates* (25 of 100)\n25 zips are more than 3 miles out; the worst (10023) is 44.2 miles.\nAffected: 00501, 00544, 06390, 10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010, 10011, 10012, 10013, 10014, 10016, 10017, 10018, 10019, 10020, 10021, 10022, 10023\nRepair with `npx tsx scripts/zip-coordinates-drift.ts --apply`.\n\n*Cookie banner tally* has no rows in the last 7 days, so showings and answers are not being counted. Check the Vercel logs for `[consent-tally]`.\n\nNothing has been changed: these repairs move where a nurse appears in the directory, so a person decides."
+      }
+    },
+    {
+      "key": "data-drift-tally-unreadable",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Stored data has drifted from what it describes.\n\n*Profile completeness* (67 of 134 listed nurses)\n60 scored below what the profile earns (by 1 to 10 points)\n7 scored above what the profile earns\nRepair with `npx tsx scripts/completeness-drift.ts --apply`.\n\n*Zip coordinates* (25 of 100)\n25 zips are more than 3 miles out; the worst (10023) is 44.2 miles.\nAffected: 00501, 00544, 06390, 10001, 10002, 10003, 10004, 10005, 10006, 10007, 10008, 10009, 10010, 10011, 10012, 10013, 10014, 10016, 10017, 10018, 10019, 10020, 10021, 10022, 10023\nRepair with `npx tsx scripts/zip-coordinates-drift.ts --apply`.\n\n*Cookie banner tally* could not be read: canceling statement due to statement timeout while reading the row of Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the wwww. Whether showings and answers are being counted is unknown this week.\n\nNothing has been changed: these repairs move where a nurse appears in the directory, so a person decides."
+      }
+    },
+    {
+      "key": "cron-threw-data-drift",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Cron failed: `data-drift`\nconsent_tally could not be read: canceling statement due to statement timeout while reading the row of Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the wwww"
+      }
+    },
+    {
+      "key": "sentry-down",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Sentry is down (no answer), so `sentry-alerts` cannot check for new issues.\nNothing is lost: the first run after Sentry recovers catches up on everything. Status: https://status.sentry.io\nLater failed runs stay quiet. A message follows when it is back, or a reminder if it is still down in 2 hours."
+      }
+    },
+    {
+      "key": "sentry-still-down",
+      "kind": "reminder",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Sentry is still down (no answer): `sentry-alerts` has not got through for 2 hours.\nNothing is lost: the first run after Sentry recovers catches up on everything. Status: https://status.sentry.io"
+      }
+    },
+    {
+      "key": "sentry-issue",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "Sentry issue needs review: [NURSEDEX-SITE-1ZZ] TypeError: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan wwwwwwwwwwwwwwwwwwww\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the\nhttps://example.sentry.io/issues/7012345678/?project=4500000000000000"
+      }
+    },
+    {
+      "key": "sentry-back",
+      "kind": "recovery",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0BF7SEJ4J2",
+        "text": "`sentry-alerts` is working again after 119 minutes without a successful run, and has caught up."
+      }
+    },
+    {
+      "key": "consulting-new-request-button",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "text": "Submit a new request",
+        "blocks": [
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Need maintenance or a new feature?*\nSubmit a request and it will be triaged, estimated, and tracked here."
+            }
+          },
+          {
+            "type": "actions",
+            "elements": [
+              {
+                "type": "button",
+                "style": "primary",
+                "text": {
+                  "type": "plain_text",
+                  "text": "\u2795 New Request",
+                  "emoji": true
+                },
+                "action_id": "open_new_request"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-request-arriving",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "text": "New request: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":new: New request: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@e"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe1 Awaiting triage"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-request-awaiting-triage",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe1 Awaiting triage"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          },
+          {
+            "type": "actions",
+            "elements": [
+              {
+                "type": "button",
+                "style": "primary",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Triage"
+                },
+                "action_id": "triage_request",
+                "value": "1042"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-request-to-triage",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "<@U0A6FV2R3FH> new request #1042 ready to triage."
+      }
+    },
+    {
+      "key": "consulting-request-awaiting-approval",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe0 Awaiting approval"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nAd Hoc ($75.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$10312.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          },
+          {
+            "type": "actions",
+            "elements": [
+              {
+                "type": "button",
+                "style": "primary",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Approve"
+                },
+                "action_id": "approve_request",
+                "value": "1042"
+              },
+              {
+                "type": "button",
+                "style": "danger",
+                "text": {
+                  "type": "plain_text",
+                  "text": "Reject"
+                },
+                "action_id": "reject_request",
+                "value": "1042"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-triaged-ad-hoc",
+      "kind": "request",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Triaged as *Ad Hoc* at $75/hr, estimate 137.5 hrs (~$10312.50). Awaiting approval before work starts."
+      }
+    },
+    {
+      "key": "consulting-request-cleared",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nMaintenance ($25.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$3437.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-triaged-maintenance",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Triaged as *Maintenance* at $25/hr, estimate 137.5 hrs (~$3437.50). Cleared to start."
+      }
+    },
+    {
+      "key": "consulting-request-with-issue",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nMaintenance ($25.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$3437.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Issue:*\n<https://github.com/nursedexapp/nursedex/issues/1455|#1455>"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-issue-created",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "GitHub issue created: <https://github.com/nursedexapp/nursedex/issues/1455|#1455>"
+      }
+    },
+    {
+      "key": "consulting-request-approved",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\ud83d\udfe2 Approved, cleared to start"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nAd Hoc ($75.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$10312.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Approved by:*\n<@U0EXAMPLE2>"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-approved",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Approved by <@U0EXAMPLE2>. Cleared to start."
+      }
+    },
+    {
+      "key": "consulting-issue-not-created",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Could not create a GitHub issue for request #1042 automatically. Create one manually and link it here."
+      }
+    },
+    {
+      "key": "consulting-request-rejected",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\u26d4 Rejected"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nAd Hoc ($75.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$10312.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Rejected by:*\n<@U0EXAMPLE2>"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-rejected",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Rejected by <@U0EXAMPLE2>."
+      }
+    },
+    {
+      "key": "consulting-done",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Request #1042 done",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "Request #1042 done: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "<@U0A6FV2R3FH> <@U0A6R1LJWJX>"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Changelog*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Merged PRs*\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1401|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1402|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1403|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield www>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1404|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1405|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1406|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield.>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1407|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1408|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1409|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1410|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1411|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1412|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam wwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1413|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam www>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1414|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1415|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1416|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam.>"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "\u2022 <https://github.com/nursedexapp/nursedex/pull/1417|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1418|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. ww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1419|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. w>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1420|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile..>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1421|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile.>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1422|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1423|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwwww>\n\u2022 <https://github.com/nursedexapp/nursedex/pull/1424|Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her wwwww>"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Hours:* 137.50 hrs billed (active) \u00b7 wall 205.75 \u00b7 commits 183.12\n*Cost:* $10312.50 at $75.00/hr"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-request-done",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "ts": "1792000000.000100",
+        "text": "Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": ":clipboard: Request #1042: Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whi"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Submitted by:*\n<@U0EXAMPLE1>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status:*\n\u2705 Done"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Billing:*\nAd Hoc ($75.00/hr)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Estimate:*\n137.5 hrs (~$10312.50)"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Urgency:*\n\ud83d\udd34 Urgent"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Desired by:*\n2026-11-30"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Approved by:*\n<@U0EXAMPLE2>"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Issue:*\n<https://github.com/nursedexapp/nursedex/issues/1455|#1455>"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Details*\nMaya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened the same page on a phone and it loaded without the photo. Priya Nolan (priya.nolan@example.com) asked for the button to stay where it is and for the wording to change. Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwww"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Links*\nhttps://example.com/screenshots/search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-search-page-1.png https://example.com/screenshots/profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-profile-page-2.png"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-issue-not-closed",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "thread_ts": "1792000000.000100",
+        "text": "Could not auto-close GitHub issue #1455. Close it manually."
+      }
+    },
+    {
+      "key": "consulting-invoice",
+      "kind": "digest",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "text": "Invoice for September 2026: $123832.50",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "Invoice for September 2026"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*#1042* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened.\n137.50 hrs \u00d7 $75.00 = *$10312.50*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1043* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) opened\n137.52 hrs \u00d7 $75.00 = *$10313.75*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1044* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwwww\n137.53 hrs \u00d7 $75.00 = *$10315.00*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1045* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) wwww\n137.55 hrs \u00d7 $75.00 = *$10316.25*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1046* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) www\n137.57 hrs \u00d7 $75.00 = *$10317.50*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1047* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) ww\n137.58 hrs \u00d7 $75.00 = *$10318.75*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1048* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com) w\n137.60 hrs \u00d7 $75.00 = *$10320.00*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1049* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com).\n137.62 hrs \u00d7 $75.00 = *$10321.25*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1050* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield (sam.whitfield@example.com)\n137.63 hrs \u00d7 $75.00 = *$10322.50*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1051* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwwww\n137.65 hrs \u00d7 $75.00 = *$10323.75*"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*#1052* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwwww\n137.67 hrs \u00d7 $75.00 = *$10325.00*"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*#1053* Maya Ortiz (maya.ortiz@example.com) saw this on the search page at 9:05 AM and again on her profile. Sam Whitfield wwwwwwwwwwwwwwwwwwwwwwww\n137.68 hrs \u00d7 $75.00 = *$10326.25*"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Total for September 2026: $123832.50*"
+            }
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "<@U0A6FV2R3FH> <@U0A6R1LJWJX> invoice ready to send."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "consulting-invoice-without-a-rate",
+      "kind": "alert",
+      "urgent": false,
+      "waiting": true,
+      "payload": {
+        "channel": "C0B8VPN6DMG",
+        "text": "September 2026: 1651.10 hrs logged but nothing to bill",
+        "blocks": [
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*September 2026: no invoice.* 1651.10 hrs were logged across 12 request(s), and every one of them bills at $0.00. Set a rate on the request and this will invoice on the next run."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
