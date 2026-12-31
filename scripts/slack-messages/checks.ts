@@ -42,6 +42,13 @@ interface CheckRun {
 const GITHUB = `https://api.github.com/repos/${REPOSITORY}`;
 const HEARTBEATS = "https://nursedex.com/api/internal/job-heartbeats";
 const WORKFLOWS = join(".github", "workflows");
+const inUse = new Set<string>();
+process.on("exit", () => inUse.forEach(removeFolder));
+
+function removeFolder(folder: string): void {
+  rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+  inUse.delete(folder);
+}
 
 export async function checkMessages(root: string): Promise<Message[]> {
   const { longCliReply } = JSON.parse(
@@ -66,6 +73,7 @@ export async function checkMessages(root: string): Promise<Message[]> {
 
 async function runCheck(root: string, run: CheckRun): Promise<Message> {
   const folder = mkdtempSync(join(tmpdir(), "slack-check-"));
+  inUse.add(folder);
   try {
     const workplace = join(folder, "workplace");
     const commands = join(folder, "commands");
@@ -119,7 +127,7 @@ async function runCheck(root: string, run: CheckRun): Promise<Message> {
     };
     return nameMessages([run.posts], posted, refused, said)[0];
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    removeFolder(folder);
   }
 }
 

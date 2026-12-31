@@ -88,8 +88,9 @@ packages, so run `npm ci` first in a fresh checkout.
 
 `npm test` prints again and names each message that differs from the file. It also
 names any code that posts to Slack and has no printed message. That covers each
-call that posts and any choice of words written inside the call, but not a choice
-made before it: print a message for each of those yourself. Add a message to
+call that posts and each `a ? b : c` written directly in the call. It does not
+cover a choice made before the call, inside a callback, or with `??`, `||` or
+`&&`: print a message for each of those yourself. Add a message to
 `scripts/slack-messages/checks.ts` (the checks GitHub Actions runs),
 `alerts.ts` (the app's alerts) or `consulting.ts` (consulting requests), and list
 the file that words it in `.claude/slack-messages.json`.
