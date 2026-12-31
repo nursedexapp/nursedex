@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { APP_SETTINGS, printScenario } from "./app";
 import { checkMessages } from "./checks";
+import { inTime } from "./in-time";
 import { NOW } from "./made-up";
 import { keepWaiting, type Message } from "./message";
 import { standInForOutside } from "./stand-in";
@@ -10,17 +11,21 @@ const ROOT = resolve(__dirname, "../..");
 const KEPT = join(ROOT, ".claude", "slack-messages.printed.json");
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 
-async function everyMessage(): Promise<Message[]> {
+async function everyMessage(said: () => string): Promise<Message[]> {
   const checks = checkMessages(ROOT);
   checks.catch(() => {});
   standInForOutside(NOW);
   Object.assign(process.env, APP_SETTINGS);
-  const { alertScenarios } = await import("./alerts");
+  const { alertScenarios, everyCronJobSaysTheSame } = await import("./alerts");
   const { consultingScenarios } = await import("./consulting");
   const app: Message[] = [];
   for (const scenario of [...alertScenarios(), ...consultingScenarios()]) {
-    app.push(...(await printScenario(scenario)));
+    const keys = scenario.posts.map((one) => one.key).join(", ");
+    app.push(
+      ...(await inTime(`Printing ${keys}`, printScenario(scenario), { said })),
+    );
   }
+  await everyCronJobSaysTheSame(ROOT, app, said);
   const all = [...(await checks), ...app];
   const keys = all.map((one) => one.key);
   const wrong = keys.filter(
@@ -50,14 +55,14 @@ async function main(): Promise<void> {
     console[way] = (...spoken: unknown[]) => void said.push(spoken.join(" "));
   }
   try {
-    const messages = await everyMessage();
+    const messages = await everyMessage(() => said.join("\n"));
     if (process.argv.includes("--write")) keep(messages);
     else process.stdout.write(`${JSON.stringify({ messages }, null, 2)}\n`);
   } catch (err: unknown) {
     process.stderr.write(
       `${said.join("\n")}\nThe Slack messages were not printed: ${err instanceof Error ? err.message : String(err)}\n`,
     );
-    process.exitCode = 1;
+    process.exit(1);
   }
 }
 

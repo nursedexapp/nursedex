@@ -74,8 +74,8 @@ doing it silently.
 
 ## Changing what a Slack message says
 
-`.claude/slack-messages.printed.json` holds every message this code can post to
-Slack, exactly as Slack receives it. After changing one, print them again and
+`.claude/slack-messages.printed.json` holds the messages this code posts to
+Slack, exactly as Slack receives them. After changing one, print them again and
 commit that file with the change:
 
 ```
@@ -87,8 +87,10 @@ it: no message is sent and no live system is read. It needs the installed
 packages, so run `npm ci` first in a fresh checkout.
 
 `npm test` prints again and names each message that differs from the file. It also
-names any code that posts to Slack and has no printed message. Add that message
-to `scripts/slack-messages/checks.ts` (the checks GitHub Actions runs),
+names any code that posts to Slack and has no printed message. That covers each
+call that posts and any choice of words written inside the call, but not a choice
+made before it: print a message for each of those yourself. Add a message to
+`scripts/slack-messages/checks.ts` (the checks GitHub Actions runs),
 `alerts.ts` (the app's alerts) or `consulting.ts` (consulting requests), and list
 the file that words it in `.claude/slack-messages.json`.
 

@@ -25,6 +25,16 @@ it("refuses an address no message was written to need", async () => {
   expect(outside.refused).toEqual(["GET https://database.example.com/rest"]);
 });
 
+it("refuses an address whose list of made up answers is empty", async () => {
+  const outside = standInFetch([
+    { method: "PATCH", url: "https://database.example.com/", replies: [] },
+  ]);
+  await expect(
+    outside.fetch("https://database.example.com/rest", { method: "PATCH" }),
+  ).rejects.toThrow("no made up answer for PATCH");
+  expect(outside.refused).toEqual(["PATCH https://database.example.com/rest"]);
+});
+
 it("refuses a Slack method it does not know, rather than losing its words", async () => {
   const outside = standInFetch([]);
   await expect(

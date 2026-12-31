@@ -1,0 +1,84 @@
+import { spawn } from "node:child_process";
+
+const LIMIT_MS = 40_000;
+const wait = globalThis.setTimeout;
+const stopWaiting = globalThis.clearTimeout;
+const running = new Set<number>();
+process.on("exit", () => running.forEach(stopWithAllItStarted));
+
+export async function inTime<T>(
+  what: string,
+  work: Promise<T>,
+  {
+    limitMs = LIMIT_MS,
+    said = () => "",
+    stop = () => {},
+  }: { limitMs?: number; said?: () => string; stop?: () => void } = {},
+): Promise<T> {
+  let timer: ReturnType<typeof wait> | undefined;
+  const late = new Promise<never>((_done, fail) => {
+    timer = wait(() => {
+      stop();
+      const printed = said().trim();
+      fail(
+        new Error(
+          `${what} was stopped after ${limitMs / 1000} seconds. It had printed${printed ? `:\n${printed}` : " nothing."}`,
+        ),
+      );
+    }, limitMs);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    stopWaiting(timer);
+  }
+}
+
+export function runToEnd(
+  what: string,
+  command: string,
+  {
+    args,
+    cwd,
+    env,
+    stdin = "",
+    limitMs,
+  }: {
+    args: string[];
+    cwd?: string;
+    env?: NodeJS.ProcessEnv;
+    stdin?: string;
+    limitMs?: number;
+  },
+): Promise<string> {
+  const child = spawn(command, args, { cwd, env, detached: true });
+  let said = "";
+  child.stdout.on("data", (chunk: Buffer) => (said += chunk.toString()));
+  child.stderr.on("data", (chunk: Buffer) => (said += chunk.toString()));
+  child.stdin.on("error", () => {});
+  const { pid } = child;
+  if (pid) running.add(pid);
+  const ended = new Promise<string>((done, fail) => {
+    child.on("error", fail);
+    child.on("close", () => {
+      if (pid) running.delete(pid);
+      done(said);
+    });
+  });
+  child.stdin.end(stdin);
+  return inTime(what, ended, {
+    limitMs,
+    said: () => said,
+    stop: () => {
+      if (pid) stopWithAllItStarted(pid);
+    },
+  });
+}
+
+function stopWithAllItStarted(pid: number): void {
+  try {
+    process.kill(-pid, "SIGKILL");
+  } catch (err: unknown) {
+    if ((err as NodeJS.ErrnoException).code !== "ESRCH") throw err;
+  }
+}

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { SourceMap, type SourceMapPayload } from "node:module";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Spot } from "./senders";
+import { CODE_FILE, type Spot } from "./senders";
 
 interface Range {
   startOffset: number;
@@ -36,7 +36,7 @@ export function readExecuted(folder: string, root: string): Executed {
       const file = fileWithin(root, url);
       if (!file) continue;
       const map = coverage["source-map-cache"]?.[url];
-      if (!map?.data) {
+      if (!map?.data && /\.[mc]?tsx?$/.test(file)) {
         throw new Error(
           `${file} ran without a source map, so what it ran cannot be told.`,
         );
@@ -45,8 +45,8 @@ export function readExecuted(folder: string, root: string): Executed {
       byFile.set(file, spots);
       addSpotsRun(
         spots,
-        new SourceMap(map.data),
-        map.lineLengths,
+        map?.data ? new SourceMap(map.data) : null,
+        map?.data ? map.lineLengths : lineLengthsOf(join(root, file)),
         functions.flatMap((one) => one.ranges),
       );
     }
@@ -64,15 +64,21 @@ function fileWithin(root: string, url: string): string | null {
   if (!url.startsWith("file://")) return null;
   const path = relative(root, fileURLToPath(url.split("?")[0]));
   const ours =
-    /\.tsx?$/.test(path) &&
+    CODE_FILE.test(path) &&
     !path.startsWith("..") &&
     !path.includes("node_modules");
   return ours ? path : null;
 }
 
+function lineLengthsOf(path: string): number[] {
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .map((line) => line.length);
+}
+
 function addSpotsRun(
   spots: Set<string>,
-  map: SourceMap,
+  map: SourceMap | null,
   lineLengths: number[],
   ranges: Range[],
 ): void {
@@ -81,6 +87,10 @@ function addSpotsRun(
   lineLengths.forEach((length, line) => {
     for (let column = 0; column < length; column += 1) {
       if (counts[offset + column] === 0) continue;
+      if (!map) {
+        spots.add(nameOf({ line: line + 1, column }));
+        continue;
+      }
       const entry = map.findEntry(line, column);
       if (!("originalLine" in entry)) continue;
       if (entry.generatedLine !== line || entry.generatedColumn !== column) {

@@ -69,8 +69,15 @@ beforeAll(() => {
     encoding: "utf8",
     env: { ...process.env, NODE_V8_COVERAGE: coverage },
     maxBuffer: 8 * 1024 * 1024,
+    timeout: 55_000,
+    killSignal: "SIGKILL",
   });
-  if (run.status !== 0) throw new Error(`The print failed: ${run.stderr}`);
+  if (run.status !== 0) {
+    const why = run.error?.message ?? `it ended with ${run.status}`;
+    throw new Error(
+      `The print failed: ${why}. It had printed:\n${run.stderr}${run.stdout.slice(-2000)}`,
+    );
+  }
   printed = (JSON.parse(run.stdout) as { messages: Message[] }).messages;
   executed = readExecuted(coverage, ROOT);
   files = filesThatShip(ROOT);
@@ -109,7 +116,10 @@ it("runs every place in the code that posts to Slack", () => {
     notRun(senders),
     "Each of these posts to Slack, or picks the words of a post, and no printed message comes from it. Add one under scripts/slack-messages.",
   ).toEqual([]);
-  expect(senders.unfollowed).toEqual([]);
+  expect(
+    senders.unfollowed,
+    "Each of these hands on something that posts to Slack in a way scripts/slack-messages/senders.ts does not follow. Call it by its name, or teach that file the shape.",
+  ).toEqual([]);
   expect(filesNamingSlackOutsideCode(files)).toEqual([]);
 });
 

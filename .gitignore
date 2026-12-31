@@ -46,7 +46,7 @@ Documents/NurseDex_PRD_v2.md
 /Legal/
 
 # Claude
-/.claude/*
+**/.claude/*
 !/.claude/slack-messages.json
 !/.claude/slack-messages.printed.json
 

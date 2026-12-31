@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -18,6 +17,7 @@ import {
   type GrantRow,
 } from "../prod-smoke";
 import { SLACK_REPORT_LIMIT } from "../ci-failure-report";
+import { runToEnd } from "./in-time";
 import { daysAgo, NOW, REPOSITORY, RUN_ID, SECRET, words } from "./made-up";
 import {
   alert,
@@ -87,8 +87,8 @@ async function runCheck(root: string, run: CheckRun): Promise<Message> {
       JSON.stringify({ now: NOW, answers: run.answers ?? [] }),
     );
 
-    const said = await runToEnd(
-      [
+    const said = await runToEnd(`Printing ${run.posts.key}`, process.execPath, {
+      args: [
         "--import",
         pathToFileURL(require.resolve("tsx")).href,
         join(root, "scripts/slack-messages/run-check.ts"),
@@ -97,8 +97,8 @@ async function runCheck(root: string, run: CheckRun): Promise<Message> {
         result,
         ...(run.args ?? []),
       ],
-      workplace,
-      {
+      cwd: workplace,
+      env: {
         ...process.env,
         ...run.env,
         PATH: `${commands}:/usr/bin:/bin`,
@@ -108,8 +108,8 @@ async function runCheck(root: string, run: CheckRun): Promise<Message> {
         GITHUB_RUN_ID: RUN_ID,
         GITHUB_TOKEN: SECRET,
       },
-      run.stdin ?? "",
-    );
+      stdin: run.stdin,
+    });
     if (!existsSync(result)) {
       throw new Error(`Printing ${run.posts.key} did not finish.\n${said}`);
     }
@@ -121,24 +121,6 @@ async function runCheck(root: string, run: CheckRun): Promise<Message> {
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
-}
-
-function runToEnd(
-  args: string[],
-  cwd: string,
-  env: NodeJS.ProcessEnv,
-  stdin: string,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { cwd, env });
-    let said = "";
-    child.stdout.on("data", (chunk: Buffer) => (said += chunk.toString()));
-    child.stderr.on("data", (chunk: Buffer) => (said += chunk.toString()));
-    child.stdin.on("error", () => {});
-    child.on("error", reject);
-    child.on("close", () => resolve(said));
-    child.stdin.end(stdin);
-  });
 }
 
 function migrationDrift(longCliReply: string): CheckRun[] {

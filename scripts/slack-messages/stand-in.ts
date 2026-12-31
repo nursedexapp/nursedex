@@ -73,6 +73,7 @@ export function standInFetch(answers: Answer[]): Outside {
     const turn = asked.get(found) ?? 0;
     asked.set(found, turn + 1);
     const replies = found.replies ?? [found.reply ?? {}];
+    if (replies.length === 0) return refuse(`${method} ${url}`);
     const {
       status = 200,
       headers,

@@ -28,6 +28,7 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const LIMIT_MS = 50_000;
 const kept = ["PATH", "HOME", "TMPDIR", "LANG", "NODE_V8_COVERAGE"];
 const { status, signal, error } = spawnSync(
   process.execPath,
@@ -39,6 +40,8 @@ const { status, signal, error } = spawnSync(
   ],
   {
     stdio: ["ignore", "inherit", "inherit"],
+    timeout: LIMIT_MS,
+    killSignal: "SIGKILL",
     env: {
       ...Object.fromEntries(
         kept
@@ -51,8 +54,10 @@ const { status, signal, error } = spawnSync(
   },
 );
 if (error || signal) {
-  console.error(
-    `The Slack messages were not printed: ${error?.message ?? `stopped by ${signal}`}`,
-  );
+  const why =
+    error?.code === "ETIMEDOUT"
+      ? `scripts/slack-messages/print.ts was stopped after ${LIMIT_MS / 1000} seconds. Anything it had printed is above.`
+      : (error?.message ?? `stopped by ${signal}`);
+  console.error(`The Slack messages were not printed: ${why}`);
 }
 process.exit(status ?? 1);

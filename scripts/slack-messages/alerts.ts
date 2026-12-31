@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { GET as dataDrift } from "@/app/api/cron/data-drift/route";
@@ -5,12 +7,21 @@ import { GET as sentryAlerts } from "@/app/api/cron/sentry-alerts/route";
 import { POST as stripeWebhook } from "@/app/api/stripe/webhook/route";
 import { withCronAlerting } from "@/lib/cron/alerting";
 import { readReference } from "@/lib/data-drift/zips";
-import { cronRequest, table, type Scenario } from "./app";
-import { DATABASE_ERROR, daysAgo, NOW, SECRET, words } from "./made-up";
-import { alert, recovery, reminder } from "./message";
+import { cronRequest, printScenario, table, type Scenario } from "./app";
+import { inTime } from "./in-time";
+import {
+  DATABASE,
+  DATABASE_ERROR,
+  daysAgo,
+  NOW,
+  SECRET,
+  words,
+} from "./made-up";
+import { alert, recovery, reminder, type Message } from "./message";
 import type { Answer } from "./stand-in";
 
 const LONGEST_JOB = "publish-scheduled-posts";
+const PRINTED_BY_SENTRY = "sentry-alerts";
 const DATABASE_REFUSES = {
   status: 500,
   body: { message: DATABASE_ERROR, code: "57014" },
@@ -45,6 +56,41 @@ function cronFailures(): Scenario[] {
         )(request()),
     },
   ];
+}
+
+export async function everyCronJobSaysTheSame(
+  root: string,
+  printed: Message[],
+  said: () => string,
+): Promise<void> {
+  const folder = join(root, "src/app/api/cron");
+  const opening = (message: Message | undefined, job: string) =>
+    String(message?.payload.text).split("\n")[0].replace(job, "");
+  const usual = opening(
+    printed.find((one) => one.key === "cron-threw"),
+    LONGEST_JOB,
+  );
+  for (const job of readdirSync(folder)) {
+    if (job === PRINTED_BY_SENTRY) continue;
+    if (printed.some((one) => one.key === `cron-threw-${job}`)) continue;
+    const { GET } = (await import(join(folder, job, "route.ts"))) as {
+      GET: (request: NextRequest) => Promise<Response>;
+    };
+    const [message] = await inTime(
+      `Failing the ${job} job`,
+      printScenario({
+        posts: [alert(`cron-threw-${job}`)],
+        answers: [{ url: DATABASE, reply: DATABASE_REFUSES }],
+        run: () => GET(cronRequest(job)),
+      }),
+      { said },
+    );
+    if (opening(message, job) !== usual) {
+      throw new Error(
+        `The ${job} job words its failure in its own way, so print it as a message of its own in alerts.ts.`,
+      );
+    }
+  }
 }
 
 function stripeFailure(): Scenario {
